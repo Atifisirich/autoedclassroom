@@ -23,13 +23,17 @@ export class ProviderError extends Error {
 export const USD_TO_INR = 88;
 /** US dollars per 1 million tokens. EDIT HERE when a vendor changes its prices or a model is swapped. */
 export const PRICE_TABLE: Record<string, { inputUsdPerM: number; outputUsdPerM: number }> = {
+  // Gemini ids are pinned (not the "-latest" aliases: those moved to a slow, often overloaded model and hung for minutes).
+  // Prices below are estimates — check ai.google.dev/pricing and edit when it matters.
+  'gemini-3.5-flash-lite': { inputUsdPerM: 0.1, outputUsdPerM: 0.4 },
+  'gemini-3.5-flash': { inputUsdPerM: 0.3, outputUsdPerM: 2.5 },
   'gemini-flash-lite-latest': { inputUsdPerM: 0.1, outputUsdPerM: 0.4 },
   'gemini-flash-latest': { inputUsdPerM: 0.3, outputUsdPerM: 2.5 },
   'claude-haiku-5-5': { inputUsdPerM: 0.1, outputUsdPerM: 0.5 },
   'claude-sonnet-5-5': { inputUsdPerM: 2, outputUsdPerM: 10 },
 };
 export const MODELS: Record<Vendor, Record<Tier, string>> = {
-  gemini: { fast: 'gemini-flash-lite-latest', strong: 'gemini-flash-latest' },
+  gemini: { fast: 'gemini-3.5-flash-lite', strong: 'gemini-3.5-flash' },
   anthropic: { fast: 'claude-haiku-5-5', strong: 'claude-sonnet-5-5' },
 };
 /** Cost in rupees (rounded to 4 decimals). Unknown model → 0, so a missing price never blocks a class. */
@@ -109,7 +113,7 @@ export class GeminiProvider implements LLMProvider {
   constructor(apiKey: string, opts: LLMOptions = {}) {
     if (!apiKey || !apiKey.trim()) throw new NoProvider('The Google Gemini key is not set up.');
     this.key = apiKey.trim(); this.model = opts.model ?? MODELS.gemini[opts.tier ?? 'fast'];
-    this.fetcher = opts.fetch ?? null; this.timeoutMs = opts.timeoutMs ?? 120_000;
+    this.fetcher = opts.fetch ?? null; this.timeoutMs = opts.timeoutMs ?? ((opts.tier ?? 'fast') === 'strong' ? 90_000 : 45_000);
     this.baseUrl = (opts.baseUrl ?? 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
   }
   async complete(req: LLMRequest): Promise<LLMResponse> {
@@ -118,9 +122,22 @@ export class GeminiProvider implements LLMProvider {
     const body = {
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents: [{ role: 'user', parts }],
-      generationConfig: { maxOutputTokens: req.maxTokens ?? 8192, ...(req.json ? { responseMimeType: 'application/json' } : {}) },
+      generationConfig: {
+        maxOutputTokens: req.maxTokens ?? 8192,
+        ...(req.json ? { responseMimeType: 'application/json' } : {}),
+        // Keep "thinking" short so a reply never takes minutes: Gemini 3.x takes a level, older models a token budget.
+        thinkingConfig: /gemini-3/.test(this.model) ? { thinkingLevel: 'low' } : { thinkingBudget: 512 },
+      },
     };
-    const data = await postJson(this.name, this.fetcher ?? defaultFetch(), `${this.baseUrl}/models/${encodeURIComponent(this.model)}:generateContent`, { 'x-goog-api-key': this.key }, body, this.timeoutMs);
+    const url = `${this.baseUrl}/models/${encodeURIComponent(this.model)}:generateContent`;
+    let data: any;
+    try { data = await postJson(this.name, this.fetcher ?? defaultFetch(), url, { 'x-goog-api-key': this.key }, body, this.timeoutMs); }
+    catch (e) {
+      // A model that rejects the thinking setting is retried without it.
+      if (!(e instanceof ProviderError && e.status === 400 && /think/i.test(e.message))) throw e;
+      const { thinkingConfig: _t, ...gen } = body.generationConfig;
+      data = await postJson(this.name, this.fetcher ?? defaultFetch(), url, { 'x-goog-api-key': this.key }, { ...body, generationConfig: gen }, this.timeoutMs);
+    }
     const cand = data?.candidates?.[0];
     const text = (cand?.content?.parts ?? []).filter((p: any) => typeof p?.text === 'string' && !p.thought).map((p: any) => p.text).join('');
     if (!text) {

@@ -224,7 +224,7 @@ export function lessonPrompt(p: LessonParams): { system: string; prompt: string 
 }
 Segment = {
   "id": string (unique), "kind": "hook"|"prior"|"step"|"worked"|"you_try"|"check"|"recap"|"exit", "title": string,
-  "narration": string,                        // what the teacher says, 40–120 words, spoken English, short sentences
+  "narration": string,                        // what the teacher says, spoken English, short sentences (word counts are in the rules)
   "commands": [{ "at": wordIndex, "cmd": BoardCommand }],
   "alt": [{ "style": "analogy"|"diagram"|"example"|"story"|"local", "narration": string, "commands": [...] }],  // step only: exactly 2
   "translations": { "hi": string, "te": string },   // step only
@@ -244,7 +244,7 @@ Common forms:
   {"type":"page.new","title":string}
   {"type":"text.write","id":string,"content":string,"at":[x,y],"size":44,"colour":"ink"|"blue"|"red"|"green"|"orange"|"purple"|"grey"}
   {"type":"math.write","id":string,"latex":string,"at":[x,y]}  or  {"type":"math.write","id":string,"steps":[{"latex":string,"reason":string}],"at":[x,y]}
-  {"type":"shape.draw","id":string,"shape":"line"|"polyline"|"polygon"|"rect"|"circle"|"ellipse"|"arc","points":[[x,y],...],"label":string}
+  {"type":"shape.draw","id":string,"shape":"line"|"polyline"|"polygon"|"rect"|"circle"|"ellipse"|"arc","points":[[x,y],...],"label":string,"colour":colour,"fill":"#fde68a","dashed":true}   // dashed lines suit heights, guides and folds
   {"type":"arrow","from":[x,y],"to":[x,y],"label":string}
   {"type":"highlight"|"circle"|"underline"|"erase","target":idOfSomethingDrawnEarlier}
   {"type":"numberline","id":string,"at":[x,y],"min":number,"max":number,"marks":[{"value":number,"label":string}],"jumps":[{"from":number,"to":number,"label":string}]}
@@ -257,9 +257,13 @@ Common forms:
   {"type":"recap.build","points":[string]}
   {"type":"zoom","region":[x,y,w,h]|null}   {"type":"clear"}`;
   const rules = [
-    'Teaching sequence (in this order): 1 hook → 1 prior (with a question) → at least 3 step segments, with a check (question) after the second step → 1 worked example → 1 you_try (question) → 1 check (question) → 1 recap → exactly 3 exit segments (one question each: easy, medium, harder).',
+    'Teaching sequence (in this order): 1 hook → 1 prior (with a question) → 4 or 5 step segments, with a check (question) after the second step → 2 worked segments (the second is harder or uses a real-life context, and shows a common mistake being avoided) → 1 you_try (question) → 1 check (question) → 1 recap → exactly 3 exit segments (one question each: easy, medium, harder).',
+    'Narration length: hook 60–90 words; prior 40–70; step 80–130; worked 110–170; you_try, check and exit 25–50; recap 60–90. The lesson must be a real class, not an outline — never write fewer words than these ranges (a step of 60 words is too short: add the spoken question, the pointing, the "remember this" line). Prior, you_try and check narrations introduce the question in your own words (set the scene, say what to look for) — never just "try this question".',
+    'Teach like a good teacher at a whiteboard, not like a textbook: say what you are writing as you write it ("let me draw…", "now I mark the height with a dashed line"), ask the class a small question and answer it a few words later, point at things ("see this red line?"), name the common mistake before students make it, and end each step with one sentence that says what to remember.',
+    'Board choreography — every hook, step and worked segment has at least 5 timed commands, and: (a) writes with text.write / math.write (use math.write with "steps" so lines appear one by one with a "reason"), (b) draws the diagram with shape.draw / arrow, giving dashed:true to helper lines, (c) uses colour on purpose (blue = given, red = the thing being asked or the mistake, green = result), and (d) uses at least one of highlight / circle / underline on something already drawn at the very word the teacher says it ("this base", "this height"). Put page.new only at the start of a segment, never in the middle, and at most one page.new per segment.',
+    'The diagram must match the words: coordinates must really form the shape described (a right angle where you say perpendicular, equal sides where you say equal, the height dropped from the true apex to the true base), with labels (vertex letters and the given lengths) written next to it using text.write. Draw to scale (about 50 board units per cm) and keep the base horizontal so a perpendicular height is simply a vertical dashed line whose foot has the same x as the apex. Prefer the simple, textbook-standard numbers (for a right triangle use 3-4-5 or 6-8-10, not 5-12-13 with a foot you cannot place). Add a text.write for the finished answer in green and highlight or circle it when the teacher says it. Numbers in the writing must equal numbers in the narration.',
     'Every step has exactly 2 alternative explanations in "alt" that teach the SAME idea in a different way (an analogy, a diagram, a worked example, a story or a local context) — not a repeat of the main narration.',
-    'Every step has "translations.hi" (Hindi, Devanagari script) and "translations.te" (Telugu script): the same step re-explained in simple spoken language. Board text stays in English.',
+    'Every step has "translations.hi" (Hindi, Devanagari script) and "translations.te" (Telugu script): the same step re-explained in simple spoken language, 50–90 words, keeping the numbers and technical terms (you may keep the English term in brackets). Board text stays in English.',
     `Indian context: use rupees (₹), Indian names (for example Asha, Ravi, Meena, Imran, Lakshmi), cricket, kirana shops, mangoes, rotis, auto-rickshaws, monsoon, festivals and places students in India know. Use the metric system and the Indian number system (lakh, crore) where numbers are large.`,
     '"at" on a timed command is the 0-based index of the narration WORD (split on spaces) at which the board acts; it must be between 0 and the number of words. Spread the commands through the narration so the board keeps pace with the voice — write as the teacher says it.',
     `Layout: keep everything inside ${BOARD_W}×${BOARD_H} with a margin of 60. Title at about [80, 60]; body lines from y = 180 downwards, about 90–110 apart; at most 6 lines of writing per page, then start a new page with page.new. Diagrams, graphs and number lines go on the right half or below the text and must not overlap writing. Give an "id" to anything you will highlight, circle, underline or erase later — and only target ids drawn earlier.`,
@@ -267,7 +271,8 @@ Common forms:
     'Questions: mcq answers must be the exact text of one option; wrong options should be real misconceptions. Numeric answers are plain numbers (a unit may follow). Every "steps" question has a rubric whose "expect" lines are the mathematical lines a correct solution contains, ending with the final answer.',
     'Worksheets: support (easier, scaffolded), core (textbook level), stretch (harder, multi-step) — at least 4 questions each, all defined in "worksheetQuestions".',
     'Every step and worked segment lists its "sources": the textbook chapter/section it comes from' + (p.nodeId ? ` and the syllabus point {"type":"syllabus","ref":"${p.nodeId}"}.` : '.'),
-    'Length: the whole lesson should take 25–35 minutes at 150 words per minute plus 40 seconds per question.',
+    'Length: the whole lesson should take 20–30 minutes at 150 words per minute plus 40 seconds per question. Keep every "alt" to 50–80 words (at least 40) with 3–5 commands, so the whole reply stays compact JSON (no indentation, no blank lines).',
+    'Use a different Indian everyday context in the hook and in each worked example (for example a triangular sail, a flag, a slice of paratha, a roof gable, a farmer\'s triangular plot priced in ₹) — never the same one twice, and never a Western-only one.',
   ];
   const prompt = [
     `Write a complete lesson on "${topic}"${p.chapter ? ` (chapter: ${clean(p.chapter, '')})` : ''} for ${board} Class ${p.grade} ${subject}.`,
@@ -347,7 +352,8 @@ export function parseLessonJson(text: string): LessonScript {
   if (data.board === undefined) data.board = 'CBSE';
   if (!Array.isArray(data.skills)) data.skills = [];
   if (Array.isArray(data.recap)) data.recap = { points: data.recap };
-  const fixExplanation = (e: any) => {
+  const drawn = new Set<string>(); // ids drawn so far in the lesson (models often highlight something they never drew)
+  const fixExplanation = (e: any, base?: Set<string>) => {
     if (!e || typeof e !== 'object') return;
     if (!Array.isArray(e.commands)) e.commands = [];
     const count = typeof e.narration === 'string' ? words(e.narration).length : 0;
@@ -358,13 +364,22 @@ export function parseLessonJson(text: string): LessonScript {
       at = Math.max(0, Math.min(count, Math.round(at)));
       return { ...c, at };
     });
+    // drop highlight / circle / underline / erase commands whose target was never drawn earlier (a harmless slip, not a reason to reject the lesson)
+    const seen = new Set<string>(base ?? drawn);
+    e.commands = e.commands.map((c: any, i: number) => ({ c, i })).sort((x: any, y: any) => x.c.at - y.c.at || x.i - y.i).map((x: any) => x.c).filter((c: any) => {
+      const cmd = c.cmd;
+      if (cmd && ['highlight', 'circle', 'underline', 'erase'].includes(cmd.type) && typeof cmd.target === 'string' && !seen.has(cmd.target)) return false;
+      if (cmd && typeof cmd.id === 'string') seen.add(cmd.id);
+      return true;
+    });
+    if (!base) for (const id of seen) drawn.add(id);
   };
   if (Array.isArray(data.segments)) {
     for (const seg of data.segments) {
       if (!seg || typeof seg !== 'object') continue;
       fixExplanation(seg);
       if (typeof seg.title !== 'string') seg.title = typeof seg.id === 'string' ? seg.id : '';
-      if (Array.isArray(seg.alt)) seg.alt.forEach(fixExplanation); else if (seg.alt !== undefined) delete seg.alt;
+      if (Array.isArray(seg.alt)) { const before = new Set(drawn); seg.alt.forEach((x: any) => fixExplanation(x, before)); } else if (seg.alt !== undefined) delete seg.alt;
       if (seg.question === null || seg.question === '') delete seg.question;
       for (const k of ['translations', 'sources']) if (seg[k] === null) delete seg[k];
     }

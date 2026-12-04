@@ -3,7 +3,7 @@
 import { agentNarrate, narrativeApply, outboxSend, textbookIngest } from './actions/agents.ts';
 import { doubt, tutor } from './actions/doubts.ts';
 import { examSubmit, fixit, gradeSubmission } from './actions/grading.ts';
-import { generateLesson } from './actions/lesson.ts';
+import { aiPing, generateLesson } from './actions/lesson.ts';
 import { tidy } from './actions/notes.ts';
 import { tts } from './actions/tts.ts';
 import { HttpError, isObj, makeCtx, type Ctx } from './lib.ts';
@@ -18,6 +18,7 @@ const CORS = {
 
 export const ACTIONS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   generate_lesson: generateLesson,
+  ai_ping: aiPing,
   grade_submission: gradeSubmission,
   fixit,
   exam_submit: examSubmit,
