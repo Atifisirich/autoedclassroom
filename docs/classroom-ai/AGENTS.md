@@ -239,3 +239,32 @@ select cron.schedule(
 
 This snippet is a suggested starting point and has not been run against the live project. The weekly coordinator step runs on
 Sundays by the database's UTC date.
+
+## AI-written narratives, WhatsApp sending and textbook text (edge function `classroom-api`)
+
+Everything below is optional. With no AI key the rule-based text is used and nothing changes.
+
+**AI keys (Supabase secrets of the function):** `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), `ANTHROPIC_API_KEY`, `SARVAM_API_KEY`.
+Every call is written to the cost ledger (`record_usage`) and checked against the monthly cap (`usage_allowed`) first; when the
+cap is reached the rule-based text is kept.
+
+- **Grading** (`grade_submission`, `exam_submit`): with a key, open answers are read by the `grade` route and marked as provisional
+  (`needsReview`); without a key the built-in marker is used.
+- **Agent narratives** (`agent_narrate`, leaders only): runs the agent, then asks the model for a short written brief per report.
+  Children's names are never sent, wellbeing and behaviour data are removed, and the text passes the child-safety check. The result is
+  stored as an `agent_decisions` row (`kind = narrative`, `status = proposed`). It changes nothing until a leader approves it and
+  `narrative_apply` copies it into the report. Parent digests are rewritten in place but stay `held` until a person sends them.
+
+**WhatsApp outbox** (`outbox_send`, leaders only): sends `held` parent messages only when `school_settings.whatsapp_live` is true
+AND a `parent_whatsapp` consent exists for that child. No consent -> the message is marked `skipped`. Not live -> it stays `held`.
+Phone numbers come from the `outbox_recipient` RPC (service role only). Provider env vars (function secrets):
+`WHATSAPP_PROVIDER` (`stub` default, or `meta`), `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
+`WHATSAPP_API_VERSION` (default v21.0), `WHATSAPP_TEMPLATE_DIGEST` (approved template name; text message if empty).
+The stub provider records the send without contacting anyone.
+
+**Textbook text** (`textbook_ingest`, reviewers and leaders): `{org_id, node_id, source, chunks:[{page, content}|string], replace?}`
+loads up to 200 chunks (4000 characters each) into `textbook_chunks`. Doubt and tutor answers that are already grounded in the lesson
+get an extra `textbook` citation when a chunk covers at least 60% of the question words. Unflagged answers only; the lesson stays the
+primary source.
+
+Note: the live migration `classroom_009_outbox_recipient` (RPC `outbox_recipient`) is not yet mirrored in `supabase/migrations`.

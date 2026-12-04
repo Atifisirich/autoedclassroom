@@ -7,7 +7,7 @@
 // Pure TypeScript — runs in the browser, in tests and in Deno.
 import { BoardCommandSchema, type AgentAnswer, type BoardCommandInput, type LLMProvider, type LessonScript, type Segment } from '../types.ts';
 import { safetyCheck } from '../safety.ts';
-import { isLang, t, type Lang } from '../i18n.ts';
+import { isLang, t, type Lang } from './confirm.ts';
 
 export const FLAG_REPLY = 'Good question. I want to be sure I tell you the right thing, so I am going to confirm this with your teacher.';
 export interface TutorOptions { socratic?: boolean; tries?: number; lang?: string }

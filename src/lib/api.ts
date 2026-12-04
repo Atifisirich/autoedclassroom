@@ -27,6 +27,7 @@ export interface ExamSummary { id: string; title: string; subject: string; secti
 export interface ExamPaper { exam_session_id: string; exam: { id: string; title: string; subject: string; duration_min: number; settings: Record<string, any> }; questions: Question[]; answers: Record<string, any>; deadline: string; seat: string | null; status: string }
 export interface AgentReport { id: string; org_id: string; branch_id: string | null; from_agent: string; to_agent: string; section_id: string | null; kind: 'daily' | 'weekly' | 'brief' | 'group'; period_start: string; period_end: string; content: any; narrative: string | null; created_at: string }
 export interface AgentDecision { id: string; org_id: string; branch_id: string | null; agent: string; kind: string; title: string; detail: string | null; payload: any; needs_role: Role; status: 'proposed' | 'approved' | 'rejected' | 'done'; decided_at: string | null; decision_note: string | null; created_at: string }
+export interface ClassroomAdminRow { id: string; section_id: string; branch_id: string; branch_name: string; label: string; grade: number; board: string; room_label: string | null; device_code: string | null; active: boolean; students: number }
 export type AgentName = 'class_daily' | 'coordinator_weekly' | 'principal_brief' | 'wellbeing' | 'parent_digest' | 'group' | 'plan_week' | 'nightly';
 
 export const api = {
@@ -190,9 +191,16 @@ export const api = {
     return data as { id: string; agent: string; trigger: string; status: string; steps: any[]; output: any; error: string | null; started_at: string; finished_at: string | null }[];
   },
   decisionAct: (decision: string, action: 'approve' | 'reject', note?: string) => rpc<void>('decision_act', { p_decision: decision, p_action: action, p_note: note ?? null }),
-  /** Counsellor / principal only. Never part of the agent report chain. */
+  /** Counsellor ONLY (the principal and admin are refused by the database). Never part of the agent report chain. */
   wellbeingList: (org: string) => rpc<{ id: string; student_id: string; name: string; section: string; reason: string; signals: any; status: string; notes: string | null; created_at: string }[]>('wellbeing_list', { p_org: org }),
   wellbeingUpdate: (flag: string, status: 'acknowledged' | 'closed', notes?: string) => rpc<void>('wellbeing_update', { p_flag: flag, p_status: status, p_notes: notes ?? null }),
+  /** Principal / admin / counsellor: anonymised totals only — no names, classes, reasons or notes. */
+  wellbeingCounts: (org: string) => rpc<{ open: number; acknowledged: number; closed: number; new_7d: number }>('wellbeing_counts', { p_org: org }),
+  /** Admin / principal: classrooms (boards) of the school, and the class sections that do not have one yet. */
+  classroomList: (org: string) => rpc<ClassroomAdminRow[]>('classroom_list', { p_org: org }),
+  classroomSectionsAvailable: (org: string) => rpc<{ section_id: string; name: string; programme: string; branch_id: string; branch_name: string; grade: number; board: string; students: number }[]>('classroom_sections_available', { p_org: org }),
+  classroomSave: (org: string, f: { id?: string | null; section?: string | null; label: string; grade: number; board: string; room?: string | null; code?: string | null; active?: boolean }) =>
+    rpc<ClassroomAdminRow>('classroom_save', { p_org: org, p_id: f.id ?? null, p_section: f.section ?? null, p_label: f.label, p_grade: f.grade, p_board: f.board, p_room: f.room ?? null, p_code: f.code ?? null, p_active: f.active ?? true }),
   dashboardSchool: (org: string, branch: string) => rpc<any>('dashboard_school', { p_org: org, p_branch: branch }),
   dashboardGroup: (org: string) => rpc<{ branches: { branch_id: string; name: string; enabled: boolean; classrooms: number; students: number; syllabus_pace: number | null; accuracy: number | null; attendance: number | null; ai_cost_inr: number; sessions_30d: number }[] }>('dashboard_group', { p_org: org }),
   parentMessages: (org: string, student?: string) => rpc<{ id: string; student_id: string | null; name: string | null; to_role: string; kind: string; language: string; body: string; status: string; created_at: string }[]>('parent_messages_list', { p_org: org, p_student: student ?? null }),
