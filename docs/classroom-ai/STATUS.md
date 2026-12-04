@@ -1,27 +1,31 @@
 # STATUS — AutoEd Classroom
 
-Last updated 2026-12-04. Everything below is honest: "works" means exercised against the live Supabase project `autoed-crm-mumbai` or in tests.
+Last updated 2026-12-04. "Works" means exercised against the live Supabase project `autoed-crm-mumbai` or in unit tests (28 files, 570 tests pass; type-check and production build clean).
 
-## Working and verified
-- Database: `classroom` schema, RLS on all tables, role-gated security-definer RPCs, access log, migrations 001–008 (live project has all applied).
-- Board engine + synced narration, lesson studio with human review gate (only checked lessons can be taught), live classroom (mentor kiosk, phone remote, student mirror over realtime), student app, personal tutor (cite-or-flag), worksheets/grading, exams + review/release, report cards, agent hierarchy (rule-based), consent, cost dashboard, parent view/export/delete requests, inspection export.
-- 464 unit tests pass; production build passes; browser crawl of every route per role: no errors.
-- Demo school seeded (Demo International School, 6 sections, 120 students, 6 checked lessons, CBSE Maths & Science 6–10 syllabus).
+## Working
+- Database: `classroom` schema, RLS everywhere, role-gated RPCs, access log; migrations 001–015 applied live (the repo has two files each numbered 010 and 013 because parallel agents added them; apply order is by timestamp).
+- Board engine + synced narration, lesson studio with human review gate, live classroom (mentor kiosk, phone remote, student mirror), student app, tutor (cite-or-flag, now also textbook citations when text is loaded), worksheets/grading, exams + review/release, report cards, rule-based agent hierarchy, consent, cost dashboard, parent view/export/delete, inspection export.
+- Pricing/plan, languages and WhatsApp switch now save; daily alert is a whole-campus figure.
+- Settings → Classrooms screen to create/edit classrooms.
+- Wellbeing queue is counsellor-only; principal/admin see anonymised counts.
+- Nightly agents scheduled with pg_cron at 23:00 IST (job `classroom-nightly`).
+- Principal brief carries attendance from core/ERP data (shows "not marked yet" when absent).
+- Edge function `classroom-api` deployed (v2). Student-role smoke tests passed. LLM grading, AI-written report drafts (human-approved), WhatsApp sender (stub/Meta, only when `whatsapp_live` and consent), `textbook_ingest`.
+- Camera attendance / row-attention / per-student attention in the mentor kiosk: on-device, consent-gated, off by default, only counts stored (`camera_report` RPC). Not tried on a real camera.
+- Photoreal avatar: provider interface + fallback to the 3D avatar (no real provider registered).
+- E-note taker at `/enote` (offline-first handwriting, kiosk lock) and Capacitor Android project (see PACKAGING.md).
+- ERP gradebook push `erp_gradebook_push` (released exams only, idempotent, access-logged; rollback-tested).
+- Worksheets handed in while offline are kept and submitted automatically when the internet returns.
 
-## Not done / known gaps
-1. **Edge function `classroom-api` is NOT deployed** (bundle builds; needs `supabase functions deploy classroom-api` with the CLI). Until then AI features (lesson generation, LLM grading, tutor LLM) use the built-in deterministic providers or are unavailable.
-2. **No LLM/TTS vendor keys configured** (GEMINI/ANTHROPIC/SARVAM). Agent reports and grading are SQL/local rules, not LLM-written.
-3. **Pricing not saved:** `settings_update` ignores `price_per_student_paise`, `languages`, `whatsapp_live`; billing uses the stored default ₹299 even for Co-Teacher (₹149). Fix needed in migration 002 function.
-4. **No nightly schedule:** `pg_cron` not installed; call `agent_run('nightly')` manually or enable pg_cron (snippet in AGENTS.md).
-5. **WhatsApp** parent digests are created as `held`; nothing sends them.
-6. **Camera features** other than exam snapshots (attendance, attention modes) are settings/consent only. Photoreal avatar is a setting/add-on only; avatar is 3D.
-7. **Principal desk** attendance / staff-absent / fees panels show dashes (no source data).
-8. Textbook-page citations: `textbook_chunks` unused; citations point to lesson segments.
-9. No UI to create `classroom.classrooms` rows (manual SQL; see ADMIN_GUIDE §11).
-10. Wellbeing queue is also visible to principal/admin (spec: counsellor only) — decide policy.
-11. Native packaging (Capacitor/Tauri), e-note-taker Android build, ERP gradebook push, load tests and offline drills: not done.
-12. Syllabus chapter lists must be verified against the school's textbooks.
-13. Demo has 6×20 students rather than 3×40; command-tour demo lesson is a draft; handwriting OCR only in tutor photo flow.
-14. Mumbai-region claim in the inspection text should be confirmed in the Supabase dashboard.
-
-See PLAN.md "Remaining" for the full spec-vs-code list.
+## Not done / needs you
+1. **No AI vendor keys set** (Gemini/Anthropic/Sarvam) and no WhatsApp credentials. Everything runs on built-in rule-based/stub paths until keys are added as function secrets.
+2. Staff-only edge paths (agent_narrate, outbox_send, textbook_ingest) and the LLM-key paths are deployed but untested live (no key, no leader login in the test).
+3. Load test (authenticated) and most of the offline drill have not run; anonymous load test: 120 students connected, p95 RPC ≈355 ms, but cursor broadcasts reached only ~50% under heavy chatter (20-student run: 100%).
+4. No installable Android build (needs Android Studio, see PACKAGING.md); Tauri desktop not created; nothing tested on real tablets/e-ink.
+5. Photoreal avatar has no real provider; camera features untested on hardware; no screen shows stored camera readings yet.
+6. Fees panel on the principal desk not connected (hidden).
+7. Syllabus: CBSE Maths & Science 6–10 only, not checked against books (see OPS.md; classes 6–8 follow the new NCERT books). Have teachers verify before use.
+8. Handwriting-to-text/voice notes in /enote not built; handwriting OCR only in tutor photo flow.
+9. Demo has 6×20 students (not 3×40); command-tour demo lesson is a draft.
+10. Mumbai-region claim in inspection text must be confirmed in the Supabase dashboard.
+11. Edge function was deployed by pasting the built bundle; redeploy with the Supabase CLI for a clean copy.

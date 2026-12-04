@@ -142,3 +142,13 @@ export function inspectionSections(report: unknown): { meta: Record<string, unkn
   return { meta, sections };
 }
 export const safeFile = (s: string) => arr<string>(s.toLowerCase().match(/[a-z0-9]+/g)).join('-') || 'file';
+
+// ───────────── classrooms (boards)
+export const BOARDS = ['CBSE', 'ICSE', 'State', 'Cambridge', 'IB'] as const;
+/** What is wrong with the classroom form, in plain words, or null. */
+export function classroomProblems(f: { creating: boolean; section: string; label: string; grade: number }): string | null {
+  if (f.creating && !f.section) return 'Choose the class section this board belongs to.';
+  if (!f.label.trim()) return 'Give the classroom a name, for example 8B.';
+  if (!Number.isInteger(f.grade) || f.grade < 1 || f.grade > 12) return 'Grade must be a number from 1 to 12.';
+  return null;
+}

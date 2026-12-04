@@ -10,13 +10,13 @@ type Flag = Awaited<ReturnType<typeof api.wellbeingList>>[number];
 const TONE: Record<string, string> = { open: 'amber', new: 'amber', acknowledged: 'blue', closed: 'green' };
 
 function Calm() {
-  return <div className="card dk-calm"><h2>This page is for the school counsellor</h2><p className="muted">Wellbeing notes are private. Only the counsellor and the principal can open them. If you are worried about a student, please speak to the counsellor directly.</p></div>;
+  return <div className="card dk-calm"><h2>This page is for the school counsellor</h2><p className="muted">Wellbeing notes are private. Only the counsellor can open them. If you are worried about a student, please speak to the counsellor directly.</p></div>;
 }
 
 export default function WellbeingDesk() {
   const { grant, has } = useSession();
   const { org, branch } = useCampus();
-  const allowed = !!grant && has('counsellor', 'principal');
+  const allowed = !!grant && has('counsellor');
   const { data, error, loading, reload } = useLoad(() => (allowed && org ? api.wellbeingList(org) : Promise.resolve([])), [org, allowed]);
   const [showClosed, setShowClosed] = useState(false);
   if (!allowed || isPermissionError(error)) return <Page title="Wellbeing watch"><Calm /></Page>;
@@ -25,7 +25,7 @@ export default function WellbeingDesk() {
     <Page title="Wellbeing watch" sub="A quiet prompt to check in with a child — never a label."
       actions={<RunAgent org={org} branch={branch || null} agent="wellbeing" label="Run wellbeing watch" onDone={reload} />}>
       <div className="card tint" style={{ marginBottom: 14 }}>
-        <b>Private.</b> These flags are visible only to the counsellor and the principal. They never appear in agent reports, on the coordinator or principal desks, in report cards, or to mentors, students and parents. Opening this page is recorded in the access log.
+        <b>Private.</b> These flags are visible only to the counsellor. They never appear in agent reports, on the coordinator or principal desks, in report cards, or to mentors, students and parents. Opening this page is recorded in the access log.
       </div>
       <ErrorNote error={error} />
       <div className="row between wrap" style={{ marginBottom: 10 }}><span className="small muted">Flags come from sudden drops in scores, repeated absences and low mood check-ins. They are a reason to talk, not a conclusion.</span>

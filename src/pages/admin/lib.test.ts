@@ -134,3 +134,13 @@ describe('inspection file shaping', () => {
     expect(inspectionSections('text').sections[0].value).toBe('text');
   });
 });
+
+import { classroomProblems } from './lib';
+describe('classroomProblems', () => {
+  it('needs a section when creating, a name and a grade 1-12', () => {
+    expect(classroomProblems({ creating: true, section: '', label: '8B', grade: 8 })).toMatch(/section/);
+    expect(classroomProblems({ creating: false, section: '', label: ' ', grade: 8 })).toMatch(/name/);
+    expect(classroomProblems({ creating: false, section: '', label: '8B', grade: 13 })).toMatch(/Grade/);
+    expect(classroomProblems({ creating: true, section: 's1', label: '8B', grade: 8 })).toBeNull();
+  });
+});

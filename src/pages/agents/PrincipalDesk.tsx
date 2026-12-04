@@ -7,6 +7,12 @@ import { DecisionList, ExtraContent, ReportMeta, RunAgent } from './AgentBits';
 import { WeeklyView } from './CoordinatorDesk';
 import { kpiDisplay, normaliseBrief, normaliseDashboard } from './lib';
 
+/** Attendance details the brief carries beyond what normaliseBrief reads (date it was marked, explicit 'not marked' note). */
+export function attendanceNote(content: unknown): { note: string | null; asOf: string | null; staffMarked: boolean } {
+  const a = content && typeof content === 'object' ? (content as any).attendance : null;
+  return { note: a && typeof a.note === 'string' && a.note ? a.note : null, asOf: a && typeof a.students_as_of === 'string' ? a.students_as_of : null, staffMarked: !!a?.staff_marked };
+}
+
 export default function PrincipalDesk() {
   const { grant, has } = useSession();
   const { org, branch, campus, picker } = useCampus();
@@ -14,13 +20,15 @@ export default function PrincipalDesk() {
   const dash = useLoad(() => (org && branch ? api.dashboardSchool(org, branch) : Promise.resolve(null)), [org, branch]);
   const weekly = useLoad(() => api.reports(org, { to: 'principal', kind: 'weekly' }), [org]);
   const decisions = useLoad(() => api.decisions(org, 'proposed'), [org]);
+  const wb = useLoad(() => (org && has('principal', 'admin') ? api.wellbeingCounts(org) : Promise.resolve(null)), [org]);
   if (!grant || !has('principal', 'admin')) return <Page title="Principal desk"><NoAccess>The principal desk is for the principal and school admin.</NoAccess></Page>;
   const mine = <T extends { branch_id: string | null }>(l: T[] | null) => (l ?? []).filter((r) => !r.branch_id || !branch || r.branch_id === branch);
   const briefRow = mine(briefs.data)[0]; const b = briefRow ? normaliseBrief(briefRow.content) : null;
+  const att = attendanceNote(briefRow?.content);
   const d = normaliseDashboard(dash.data); const week = mine(weekly.data)[0];
   return (
-    <Page title="Principal desk" sub={campus?.branch_name} actions={<>{picker}<Link className="btn" to="/report-cards">Report cards</Link>{has('principal', 'counsellor') && <Link className="btn" to="/wellbeing">Wellbeing watch</Link>}</>}>
-      <ErrorNote error={briefs.error ?? dash.error ?? weekly.error ?? decisions.error} />
+    <Page title="Principal desk" sub={campus?.branch_name} actions={<>{picker}<Link className="btn" to="/report-cards">Report cards</Link>{has('counsellor') && <Link className="btn" to="/wellbeing">Wellbeing watch</Link>}</>}>
+      <ErrorNote error={briefs.error ?? dash.error ?? weekly.error ?? decisions.error ?? wb.error} />
 
       <section className="card" style={{ marginBottom: 14 }}>
         <div className="row between wrap"><div><h2 style={{ margin: 0 }}>Morning brief</h2>{briefRow && <ReportMeta r={briefRow} />}</div>
@@ -28,10 +36,11 @@ export default function PrincipalDesk() {
         {briefs.loading ? <Loading /> : !b ? <Empty>No brief yet. Press “Send me today’s brief”.</Empty> : (
           <div className="col" style={{ marginTop: 10 }}>
             {!!b.headline.length && <ul className="dk-list bold">{b.headline.map((h, i) => <li key={i}>{h}</li>)}</ul>}
+            {att.note && <div className="banner" role="status">Attendance: {att.note}</div>}
             <div className="grid c4">
-              <Stat label="Students present" value={pct(b.attendance.studentsPct)} />
+              <Stat label="Students present" value={pct(b.attendance.studentsPct)} hint={att.asOf ? `Marked on ${fmtDate(att.asOf)}` : 'Not connected to any marked attendance yet'} />
               <Stat label="Classes today" value={b.classesToday ?? '—'} />
-              <Stat label="Staff absent" value={b.attendance.staffAbsent.length} hint={b.attendance.staffAbsent.length ? `${b.attendance.staffAbsent.join(', ')} · ${b.attendance.autoCover} covered automatically` : 'Everyone is in'} />
+              <Stat label="Staff absent" value={b.attendance.staffAbsent.length} hint={b.attendance.staffAbsent.length ? `${b.attendance.staffAbsent.join(', ')} · ${b.attendance.autoCover} covered automatically` : att.staffMarked ? 'Everyone is in' : 'Not known — staff attendance not marked today'} />
               <Stat label="Students needing support" value={b.atRisk ?? '—'} hint="By topic mastery — names are with the class mentor" />
             </div>
             <div className="grid c2">
@@ -43,6 +52,15 @@ export default function PrincipalDesk() {
             </div>
             {briefRow?.narrative && <div><div className="small bold" style={{ marginBottom: 4 }}>As sent on WhatsApp</div><div className="dk-wa small">{briefRow.narrative}</div></div>}
             <ExtraContent value={b.extras} />
+          </div>)}
+      </section>
+
+      <section className="card" style={{ marginBottom: 14 }}>
+        <h2 style={{ marginTop: 0 }}>Student wellbeing (numbers only)</h2>
+        {wb.loading ? <Loading /> : !wb.data ? <span className="small muted">Not available.</span> : (
+          <div className="col gap-sm">
+            <div className="grid c4"><Stat label="Open" value={wb.data.open} /><Stat label="Being looked at" value={wb.data.acknowledged} /><Stat label="Closed" value={wb.data.closed} /><Stat label="New this week" value={wb.data.new_7d} /></div>
+            <span className="small muted">Names, classes and notes are private to the school counsellor and are not shown here. If you are worried about a child, speak to the counsellor.</span>
           </div>)}
       </section>
 

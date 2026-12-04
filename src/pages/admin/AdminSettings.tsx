@@ -4,9 +4,10 @@ import { api, type Role, type SchoolSettings } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { Empty, ErrorNote, Loading, Page, Tabs, inr, useAction, useLoad } from '../../ui/kit';
 import { NoAccess, useCampus } from '../staff/common';
+import AdminClassrooms from './AdminClassrooms';
 import { CAMERA_MODES, DAILY_ALERT_LABEL, PLANS, ROLE_INFO, grantProblems, rupees } from './lib';
 
-type Tab = 'campus' | 'roles';
+type Tab = 'campus' | 'classrooms' | 'roles';
 const LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'Hindi' }, { id: 'te', name: 'Telugu' }];
 const PROVIDERS: { key: string; label: string; help: string; options: [string, string][] }[] = [
   { key: 'llm', label: 'Lesson drafting and tutor answers', help: '“Automatic” uses a cloud model when a key is set up and the built-in engine otherwise.', options: [['auto', 'Automatic'], ['local', 'Built-in (no cloud, no cost)'], ['gemini', 'Google Gemini'], ['anthropic', 'Anthropic Claude']] },
@@ -22,8 +23,8 @@ export default function AdminSettings() {
   if (!grant || !has('principal', 'admin')) return <Page title="Settings and roles"><NoAccess>Settings are for the principal and school admin.</NoAccess></Page>;
   return (
     <Page title="Settings and roles" sub={grant.org_name}>
-      <Tabs<Tab> tabs={[{ id: 'campus', label: 'Campus settings' }, { id: 'roles', label: 'People and roles' }]} value={tab} onChange={setTab} />
-      {tab === 'campus' ? <CampusSettings /> : <Roles org={grant.org_id} />}
+      <Tabs<Tab> tabs={[{ id: 'campus', label: 'Campus settings' }, { id: 'classrooms', label: 'Classrooms' }, { id: 'roles', label: 'People and roles' }]} value={tab} onChange={setTab} />
+      {tab === 'campus' ? <CampusSettings /> : tab === 'classrooms' ? <AdminClassrooms org={grant.org_id} /> : <Roles org={grant.org_id} />}
     </Page>);
 }
 

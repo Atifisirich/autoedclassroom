@@ -17,7 +17,7 @@ const NAV: { sect: string; items: { to: string; label: string; roles: Role[] }[]
     { to: '/coordinator', label: 'Coordinator desk', roles: ['coordinator', 'principal', 'admin'] },
     { to: '/principal', label: 'Principal desk', roles: ['principal', 'admin'] },
     { to: '/group', label: 'Group view', roles: ['principal', 'admin'] },
-    { to: '/wellbeing', label: 'Wellbeing watch', roles: ['counsellor', 'principal'] },
+    { to: '/wellbeing', label: 'Wellbeing watch', roles: ['counsellor'] },
   ] },
   { sect: 'Admin', items: [
     { to: '/admin', label: 'Settings & roles', roles: ['principal', 'admin'] },

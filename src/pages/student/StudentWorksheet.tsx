@@ -1,6 +1,6 @@
 // Solving a worksheet: one question per card, working line by line (typed and/or with the pen), then
 // marks with step-by-step feedback and a "Fix it" loop for anything that went wrong.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, type StudentPrefs } from '../../lib/api';
 import type { GradeResult, Question, QuestionResult } from '../../shared/types';
@@ -10,6 +10,7 @@ import { sanitiseStrokes } from '../../ink/strokes';
 import { Celebrate, NoStudent, QuestionInput, QuestionText, useStudent } from './common';
 import { buildAnswer, buildAnswers, buildPages, countAnswered, draftsFromAnswers, isAnswered, levelLabel, type DraftAnswer } from './helpers';
 import { tr, type Lang } from './strings';
+import { isNetworkError } from '../../offline/outbox';
 
 function showAnswer(a: any): string {
   if (a == null || a === '') return '—';
@@ -105,6 +106,7 @@ export default function StudentWorksheet() {
   const [ink, setInk] = useState<Record<string, Stroke[]>>({});
   const [fresh, setFresh] = useState<{ result: GradeResult; answers: Record<string, any>; pages: any[] } | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [queued, setQueued] = useState(false);
   const [run, busy, submitErr] = useAction();
   const key = `classroom.ws.${assignmentId}`;
 
@@ -118,6 +120,15 @@ export default function StudentWorksheet() {
     return () => window.clearTimeout(id);
   }, [drafts, ink, key]);
 
+  const pendingKey = `${key}.pending`;
+  const submitRef = useRef<() => unknown>(() => undefined);
+  useEffect(() => {
+    const retry = () => { try { if (localStorage.getItem(pendingKey)) void submitRef.current(); } catch { /* fine */ } };
+    try { if (localStorage.getItem(pendingKey)) setQueued(true); } catch { /* fine */ }
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [pendingKey]);
+
   const items = data?.items ?? [];
   const answers = useMemo(() => buildAnswers(items, drafts), [items, drafts]);
   const nAnswered = items.filter((q) => isAnswered(answers[q.id], ink[q.id]?.length ?? 0)).length;
@@ -130,11 +141,22 @@ export default function StudentWorksheet() {
   const last = data.last_submission;
   const submit = () => run(async () => {
     const pages = buildPages(ink);
-    const result = await api.gradeSubmission({ assignment_id: assignmentId, answers, pages });
-    setFresh({ result, answers, pages }); setConfirm(false);
-    try { localStorage.removeItem(key); } catch { /* fine */ }
-    window.scrollTo({ top: 0 });
+    try {
+      const result = await api.gradeSubmission({ assignment_id: assignmentId, answers, pages });
+      setFresh({ result, answers, pages }); setConfirm(false);
+      try { localStorage.removeItem(key); localStorage.removeItem(pendingKey); } catch { /* fine */ }
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      if (isNetworkError(e)) {
+        // Offline: keep the answers on the device and send them automatically when the internet is back.
+        try { localStorage.setItem(pendingKey, '1'); } catch { /* fine */ }
+        setConfirm(false); setQueued(true);
+        return;
+      }
+      throw e;
+    }
   });
+  submitRef.current = submit;
 
   // ── results (just handed in, or handed in earlier)
   if (fresh || last) {
@@ -179,6 +201,7 @@ export default function StudentWorksheet() {
         </div>
       ))}
       <ErrorNote error={submitErr} />
+      {queued && <div className="banner ok" style={{ marginBottom: 12 }}>You are offline. Your answers are saved on this tablet and will be handed in automatically when the internet is back.</div>}
       <div className="ws-submitbar">
         <span className="muted">{nAnswered} of {items.length} answered{countAnswered(answers) < nAnswered ? ' (some with the pen only)' : ''}</span>
         {confirm ? (

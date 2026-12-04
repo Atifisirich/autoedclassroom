@@ -52,7 +52,7 @@ Eight roles. Open Settings and roles -> **Give someone a role**.
 | Coordinator | Read daily class reports, approve lesson plans, follow syllabus pace, set exams | |
 | Lesson reviewer | Check AI-drafted lessons. Only a reviewer (or admin) can mark a lesson "checked". Usually a subject teacher. Cannot see student data | |
 | Class mentor | Run a class with the AI, verify marks, write report-card remarks | A class (section) |
-| Counsellor | See private wellbeing flags. Nobody else except the principal can | |
+| Counsellor | See private wellbeing flags. Nobody else can; the principal and admin see only anonymised counts | |
 | Student | Join live class, worksheets, tutor, exams on their own device | A student |
 | Parent | See their own child's day, progress and data; give or withdraw consent | A student |
 
@@ -164,6 +164,8 @@ to that vendor. The vendors' servers are not in India, so mention this in the sc
 comfortable. The "marking" step is not AI-assisted yet even when keys are on.
 
 ## 11. Adding a new school or campus, and loading a different syllabus
+
+> Classrooms (the board codes, e.g. 6A) are now created and edited in **Settings → Classrooms** (admin or principal). No SQL is needed for that step.
 
 Classroom reads schools, campuses, sections and students from AutoEd's own records. So, to add a campus:
 1. Create the school group, campus (branch), classes (sections) and students in AutoEd as you normally do.
