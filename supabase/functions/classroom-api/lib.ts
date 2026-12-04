@@ -26,7 +26,7 @@ export interface Ctx {
   providers(orgId: string, branchId?: string | null): Promise<PickedProviders>;
 }
 
-const ENV_KEYS = ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTHROPIC_API_KEY', 'SARVAM_API_KEY'];
+const ENV_KEYS = ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTHROPIC_API_KEY', 'SARVAM_API_KEY', 'WHATSAPP_PROVIDER', 'WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_API_VERSION', 'WHATSAPP_TEMPLATE_DIGEST'];
 
 export function makeCtx(req: Request, body: Record<string, any>): Ctx {
   const url = Deno.env.get('SUPABASE_URL');

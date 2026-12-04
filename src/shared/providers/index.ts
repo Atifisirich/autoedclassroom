@@ -8,6 +8,7 @@ import { VisionOCR } from './ocr.ts';
 export * from './llm.ts';
 export * from './tts.ts';
 export * from './ocr.ts';
+export * from './whatsapp.ts';
 
 export type ProviderEnv = Record<string, string | undefined | null>;
 export interface ProviderSettings { llm?: string; tts?: string; stt?: string; ocr?: string; avatar?: string; [k: string]: string | undefined }

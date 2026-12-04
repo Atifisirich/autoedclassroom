@@ -1,16 +1,31 @@
 // doubt (live class) and tutor (home) — answers come from checked lessons only; wellbeing is never logged.
 import { answerFromScript, answerWithLLM, FLAG_REPLY } from '../../../../src/shared/tutor/answer.ts';
 import { safetyCheck, WELLBEING_REPLY } from '../../../../src/shared/safety.ts';
+import { withTextbook, type TextbookChunk } from '../../../../src/shared/tutor/textbook.ts';
 import type { AgentAnswer, LessonScript } from '../../../../src/shared/types.ts';
 import { authorise, HttpError, logUsage, one, orgOfStudent, paidAllowed, settingsFor, str, svcRpc, type Ctx } from '../lib.ts';
 
 const LANGS = new Set(['en', 'hi', 'te']);
 const lang = (v: unknown) => (typeof v === 'string' && LANGS.has(v) ? v : 'en');
 
+/** Ingested textbook pages for a syllabus topic (this school's own, or shared ones). Empty when none were loaded. */
+async function textbookFor(ctx: Ctx, nodeId: string | null | undefined, org: string): Promise<TextbookChunk[]> {
+  if (!nodeId) return [];
+  try {
+    const { data } = await ctx.svc.from('textbook_chunks').select('source,page,content,org_id').eq('node_id', nodeId).limit(80);
+    return (data ?? []).filter((r: any) => !r.org_id || r.org_id === org).map((r: any) => ({ source: r.source, page: r.page, content: r.content }));
+  } catch { return []; }
+}
+
 const wellbeingReply = (): AgentAnswer => ({ answer: WELLBEING_REPLY, citations: [], confidence: 1, flagged: true, provider: 'safety' });
 
 /** Local rules, or the model when one is configured and the campus is within its limit. Never throws on a model failure. */
-async function answer(ctx: Ctx, script: LessonScript, question: string, o: { org: string; branch?: string | null; section?: string | null; student?: string | null; socratic: boolean; tries: number; lang: string }): Promise<AgentAnswer> {
+async function answer(ctx: Ctx, script: LessonScript, question: string, o: { org: string; branch?: string | null; section?: string | null; student?: string | null; socratic: boolean; tries: number; lang: string; nodeId?: string | null }): Promise<AgentAnswer> {
+  const a = await answerCore(ctx, script, question, o);
+  return withTextbook(a, await textbookFor(ctx, o.nodeId, o.org), question);
+}
+
+async function answerCore(ctx: Ctx, script: LessonScript, question: string, o: { org: string; branch?: string | null; section?: string | null; student?: string | null; socratic: boolean; tries: number; lang: string }): Promise<AgentAnswer> {
   const opts = { socratic: o.socratic, tries: o.tries, lang: o.lang };
   const llm = (await ctx.providers(o.org, o.branch)).llm('tutor');
   if (llm && await paidAllowed(ctx, o.org, o.branch)) {
@@ -26,7 +41,8 @@ export async function doubt(ctx: Ctx) {
   const question = str(ctx.body.question, 'question', 1000);
   const state = await authorise<{ session?: any; staff?: boolean; me?: string | null }>(ctx, 'session_state', { p_session: sessionId });
   const cs = await one(ctx, 'class_sessions', 'id', sessionId, 'id,script_id,org_id,branch_id,section_id');
-  const script: LessonScript | null = cs.script_id ? (await one(ctx, 'lesson_scripts', 'id', cs.script_id, 'id,script')).script : null;
+  const row = cs.script_id ? await one(ctx, 'lesson_scripts', 'id', cs.script_id, 'id,script,node_id') : null;
+  const script: LessonScript | null = row?.script ?? null;
   const student = state?.staff ? null : (state?.me ?? null);
   const grade = script?.grade;
 
@@ -34,7 +50,7 @@ export async function doubt(ctx: Ctx) {
   if (!safe.ok && safe.reason === 'wellbeing') return { ...wellbeingReply(), thread_id: '' }; // goes to the child's own screen only; nothing is stored against the class
   if (!script) throw new HttpError(409, 'No lesson is running in this class.');
 
-  const a = await answer(ctx, script, safe.cleaned, { org: cs.org_id, branch: cs.branch_id, section: cs.section_id, student, socratic: false, tries: 0, lang: lang(ctx.body.lang) });
+  const a = await answer(ctx, script, safe.cleaned, { org: cs.org_id, branch: cs.branch_id, section: cs.section_id, student, socratic: false, tries: 0, lang: lang(ctx.body.lang), nodeId: row?.node_id });
   const rec = await svcRpc<{ thread_id: string }>(ctx, 'record_doubt', {
     p: { org_id: cs.org_id, student_id: student ?? undefined, session_id: sessionId, context: 'class', subject: script.subject, script_id: cs.script_id, question: safe.cleaned, answer: a },
   });
@@ -78,12 +94,12 @@ export async function tutor(ctx: Ctx) {
   if (subject) q = q.eq('subject', subject);
   const { data: notes } = await q;
   const ids = [...new Set<string>((notes ?? []).map((n: any) => n?.content?.script_id ?? n?.content?.scriptId).filter((x: unknown): x is string => typeof x === 'string'))];
-  let scripts: { id: string; script: LessonScript }[] = [];
-  if (ids.length) { const { data } = await ctx.svc.from('lesson_scripts').select('id,script').in('id', ids); scripts = data ?? []; }
+  let scripts: { id: string; script: LessonScript; node_id?: string | null }[] = [];
+  if (ids.length) { const { data } = await ctx.svc.from('lesson_scripts').select('id,script,node_id').in('id', ids); scripts = data ?? []; }
 
   let best: AgentAnswer | null = null; let bestScript: string | null = null;
   for (const s of scripts) {
-    const a = await answer(ctx, s.script, message, { org: org.org_id, branch: org.branch_id, section: org.section_id, student: studentId, socratic, tries, lang: lang(ctx.body.lang) });
+    const a = await answer(ctx, s.script, message, { org: org.org_id, branch: org.branch_id, section: org.section_id, student: studentId, socratic, tries, lang: lang(ctx.body.lang), nodeId: s.node_id });
     if (!a.flagged && (!best || a.confidence > best.confidence)) { best = a; bestScript = s.id; }
   }
   const final: AgentAnswer = best ?? { answer: FLAG_REPLY, citations: [], confidence: 0, flagged: true, provider: 'local', ...(socratic ? { socratic: false } : {}) };
