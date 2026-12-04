@@ -29,3 +29,8 @@ Last updated 2026-12-04. "Works" means exercised against the live Supabase proje
 9. Demo has 6×20 students (not 3×40); command-tour demo lesson is a draft.
 10. Mumbai-region claim in inspection text must be confirmed in the Supabase dashboard.
 11. Edge function was deployed by pasting the built bundle; redeploy with the Supabase CLI for a clean copy.
+
+## Update — AI teacher live (Gemini)
+- `classroom-api` is deployed as a small loader that imports the pinned bundle `DEPLOY_index.ts` (commit 793f018) from GitHub. To ship a new version: commit a new bundle, then redeploy the loader pointing at the new commit hash.
+- `GEMINI_API_KEY` is set. Live test: `ai_ping` OK; `generate_lesson` returns provider `gemini`, ~40 s, ~₹2 per lesson, ~10 min / 14 segments, checks pass. Each call writes a row in `classroom.ai_usage_ledger`.
+- Still open: lessons are ~10 min (target 20–30; plan is two parallel calls); no Sarvam/Anthropic/WhatsApp keys; Android APK not built; syllabus needs teacher verification; delete temp function `ai-diag-tmp`; rotate the Gemini key.
