@@ -1,0 +1,30 @@
+// One valid example of every board command type (tests and demos).
+import type { BoardCommandInput, BoardCommandType } from '../shared/types';
+
+export const SAMPLE_COMMANDS: Record<BoardCommandType, BoardCommandInput> = {
+  'page.new': { type: 'page.new', title: 'Fractions' },
+  'page.goto': { type: 'page.goto', page: 0 },
+  'text.write': { type: 'text.write', id: 'title', content: 'Equivalent fractions', at: [80, 40], size: 64, colour: 'blue' },
+  'math.write': { type: 'math.write', id: 'working', at: [80, 150], steps: [{ latex: '2x + 3 = 11', reason: 'the equation' }, { latex: '2x = 8', reason: 'take 3 from both sides' }, { latex: 'x = \\frac{8}{2} = 4' }] },
+  'shape.draw': { type: 'shape.draw', id: 'tri', shape: 'polygon', points: [[900, 120], [1100, 120], [1000, 260]], colour: 'green', fill: 'green', label: 'A' },
+  arrow: { type: 'arrow', id: 'arr', from: [700, 200], to: [880, 180], label: 'look' },
+  highlight: { type: 'highlight', target: 'title', colour: 'orange' },
+  circle: { type: 'circle', target: 'working' },
+  underline: { type: 'underline', target: 'title', colour: 'red' },
+  'graph.plot': { type: 'graph.plot', id: 'graph', at: [60, 420], size: [420, 360], fns: [{ expr: 'm*x + 1', label: 'y = mx + 1' }, { expr: 'x^2 / 4' }], points: [{ x: 2, y: 3, label: 'P' }], axes: { x: [-5, 5], y: [-5, 5] }, sliders: [{ name: 'm', min: -3, max: 3, value: 1 }] },
+  'geometry.construct': { type: 'geometry.construct', id: 'geo', at: [500, 420], size: [360, 300], elements: [{ el: 'point', parents: [-2, -1], name: 'A' }, { el: 'point', parents: [3, -1], name: 'B' }, { el: 'segment', parents: ['A', 'B'] }] },
+  'diagram.insert': { type: 'diagram.insert', id: 'cell', libraryId: 'plant_cell', at: [1150, 60], size: [420, 340], labels: ['Nucleus'] },
+  'image.insert': { type: 'image.insert', id: 'pic', assetId: 'leaf', at: [1200, 420], size: [200, 150], caption: 'A leaf' },
+  'sim.start': { type: 'sim.start', id: 'sim', simId: 'pendulum', at: [880, 420], size: [300, 300], params: { length: 1.2 } },
+  'table.draw': { type: 'table.draw', id: 'table', at: [880, 740], rows: [['Fraction', 'Decimal'], ['1/2', '0.5']] },
+  numberline: { type: 'numberline', id: 'line', at: [100, 860], width: 600, min: 0, max: 10, marks: [{ value: 3, label: 'start', colour: 'red' }], jumps: [{ from: 3, to: 7, label: '+4' }] },
+  venn: { type: 'venn', id: 'venn', at: [1300, 600], size: [280, 200], sets: [{ label: 'Even', items: ['2', '4'] }, { label: 'Prime', items: ['3', '5'] }], both: ['2'] },
+  timeline: { type: 'timeline', id: 'time', at: [100, 700], width: 700, events: [{ when: '1857', label: 'First war of independence' }, { when: '1947', label: 'Independence' }] },
+  zoom: { type: 'zoom', region: [0, 0, 800, 450] },
+  erase: { type: 'erase', target: 'arr' },
+  clear: { type: 'clear' },
+  'poll.show': { type: 'poll.show', id: 'poll', questionId: 'q1' },
+  'student_work.show': { type: 'student_work.show', id: 'work', submissionId: 's1', studentName: 'Asha', strokes: [[[0.1, 0.1], [0.5, 0.6], [0.9, 0.2]]], text: '1/2 = 2/4' },
+  'recap.build': { type: 'recap.build', id: 'recap' },
+  stroke: { type: 'stroke', id: 'pen', points: [[200, 300], [240, 320], [300, 310]], colour: 'red' },
+};

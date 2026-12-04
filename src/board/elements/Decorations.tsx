@@ -16,7 +16,7 @@ export function HighlightMark({ box, deco }: { box: Box; deco: Decoration }) {
 export function circlePath(box: Box): string {
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
   const rx = box.w / 2 * 1.16 + 22, ry = box.h / 2 * 1.2 + 16;
-  const n = 48, start = -2.2, sweep = Math.PI * 2 + 0.5;
+  const n = 120, start = -2.2, sweep = Math.PI * 2 + 0.5;
   let d = '';
   for (let i = 0; i <= n; i++) {
     const t = i / n, a = start + sweep * t;

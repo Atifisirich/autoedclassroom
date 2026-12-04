@@ -1,0 +1,25 @@
+/* Board stage (src/board). Sizes inside the SVG are board units (1600 × 900), not screen pixels. */
+.board-stage { position: relative; overflow: hidden; background: var(--board, #fbf8ef); -webkit-user-select: none; user-select: none; }
+.board-stage > .board-svg { display: block; width: 100%; height: 100%; }
+.board-overlay { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+.board-draw { position: absolute; inset: 0; touch-action: none; cursor: crosshair; z-index: 3; }
+.board-indicator { position: absolute; right: 1.2%; bottom: 1.6%; z-index: 2; display: flex; align-items: center; gap: .5em; padding: .28em .8em; border-radius: 999px;
+  background: rgba(27, 36, 48, .07); color: #4a5563; font: 600 clamp(11px, 1.15vw, 20px) var(--font, 'Inter', system-ui, sans-serif); pointer-events: none; }
+.board-indicator b { color: #1b2430; font-weight: 700; max-width: 22em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-indicator i { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: rgba(27, 36, 48, .22); }
+.board-indicator i.on { background: #2563d9; }
+
+.board-sliders { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 32px; width: 100%; height: 100%; padding: 0 20px;
+  font: 600 24px var(--font, 'Inter', system-ui, sans-serif); color: #1b2430; }
+.board-slider { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-width: 0; max-width: 460px; white-space: nowrap; }
+.board-slider span { flex: none; }
+.board-slider.stack { flex-direction: column; align-items: stretch; gap: 0; line-height: 1.15; }
+.board-slider.stack input[type='range'] { height: 30px; min-width: 0; width: 100%; }
+.board-slider i { font-family: 'KaTeX_Math', 'Times New Roman', serif; font-size: 1.1em; }
+.board-slider b { color: #2563d9; }
+.board-slider input[type='range'] { flex: 1 1 auto; min-width: 90px; height: 40px; margin: 0; accent-color: #2563d9; cursor: pointer; touch-action: none; }
+/* The parts of JSXGraph's stylesheet the board needs (the package does not export its CSS file). */
+.board-geo.jxgbox { overflow: visible; margin: 0; }
+.board-geo.jxgbox svg text { cursor: default; -webkit-user-select: none; user-select: none; }
+.board-geo .JXGtext { font-family: var(--hand, 'Caveat', cursive); font-weight: 700; background-color: transparent; padding: 0; margin: 0; }
+.board-geo .JXGinfobox { border: none; }

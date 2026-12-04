@@ -2,7 +2,7 @@
 // Default is the browser's own voices (free, works offline with on-device voices). A vendor voice (Sarvam) can be
 // switched on per school; its audio is cached on the device so a repeated lesson costs nothing.
 import { get as idbGet, set as idbSet } from 'idb-keyval';
-import { words, type SpeakHandle, type SpeakOptions, type STTProvider, type TTSProvider } from '../shared/types';
+import { words, type SpeakHandle, type SpeakOptions, type TTSProvider } from '../shared/types';
 import { clockTTS } from '../board';
 import { api, type SchoolSettings } from '../lib/api';
 import { LANG_TAG, charProportionalStarts, charToWord, groupChunks, pickVoice, splitSentences, startOffsets, wordAt, wordDurations, wordStarts } from './wordmap';
@@ -189,7 +189,7 @@ export function getTTS(opts: { voice?: string } = {}): TTSProvider {
   return {
     name: 'browser',
     speak(text, o) {
-      if (!loadVoices().length) { fallback ??= clockTTS(); return fallback.speak(text, o); }
+      if (!loadVoices().length) { const silent: TTSProvider = fallback ?? clockTTS(); fallback = silent; return silent.speak(text, o); }
       return browserSpeak(text, o, opts.voice);
     },
   };
@@ -315,36 +315,5 @@ export function ttsFor(settings: SchoolSettings | null | undefined): TTSProvider
 }
 
 // ───────────────────────── speech to text (voice doubts, mentor notes) ─────────────────────────
-export function getSTT(): STTProvider {
-  const Ctor: any = typeof window !== 'undefined' ? (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition : null;
-  return {
-    name: 'web-speech',
-    available: () => !!Ctor,
-    listen({ lang, onPartial }) {
-      if (!Ctor) return { result: Promise.resolve(''), stop() { /* nothing to stop */ } };
-      const rec = new Ctor();
-      rec.lang = LANG_TAG[lang];
-      rec.interimResults = true;
-      rec.continuous = false;
-      rec.maxAlternatives = 1;
-      let finalText = '', interim = '';
-      let settled = false;
-      let resolve!: (t: string) => void;
-      const result = new Promise<string>((r) => { resolve = r; });
-      const settle = () => { if (settled) return; settled = true; clearTimeout(guard); resolve((finalText || interim).trim()); };
-      rec.onresult = (e: any) => {
-        interim = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const r = e.results[i];
-          if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript;
-        }
-        onPartial?.((finalText + interim).trim());
-      };
-      rec.onerror = settle;
-      rec.onend = settle;
-      const guard = setTimeout(() => { try { rec.stop(); } catch { /* ignore */ } settle(); }, 20000);
-      try { rec.start(); } catch { settle(); }
-      return { result, stop() { try { rec.stop(); } catch { /* ignore */ } setTimeout(settle, 600); } };
-    },
-  };
-}
+// Kept in its own small file so the mentor's phone can load it without the board engine.
+export { getSTT } from './stt';

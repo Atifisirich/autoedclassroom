@@ -1,0 +1,5281 @@
+{
+  "syllabus_year": "2026-27",
+  "verify": "Chapter lists must be confirmed against the school's prescribed textbooks before release.",
+  "subjects": [
+    {
+      "board": "CBSE",
+      "grade": 6,
+      "subject": "Mathematics",
+      "chapters": [
+        {
+          "name": "Patterns in Mathematics",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Number patterns and sequences",
+              "skills": [
+                "Identify the rule in a number sequence",
+                "Extend sequences of odd, square, triangular and cube numbers"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Visualising number sequences",
+              "skills": [
+                "Represent number sequences with dot pictures",
+                "Explain why sums of consecutive odd numbers give square numbers"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            },
+            {
+              "name": "Patterns in shapes",
+              "skills": [
+                "Extend a sequence of shapes",
+                "Relate a shape sequence to a number sequence"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lines and Angles",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Points, lines, rays and line segments",
+              "skills": [
+                "Name and draw points, lines, rays and line segments",
+                "Distinguish a line from a ray and a line segment"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Angles and comparing angles",
+              "skills": [
+                "Identify the arms and vertex of an angle",
+                "Compare two angles by superimposition"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Measuring angles with a protractor",
+              "skills": [
+                "Measure an angle in degrees with a protractor",
+                "Draw an angle of a given measure"
+              ],
+              "prerequisites": [
+                "Angles and comparing angles"
+              ]
+            },
+            {
+              "name": "Types of angles",
+              "skills": [
+                "Classify angles as acute, right, obtuse, straight or reflex",
+                "Estimate the size of an angle before measuring"
+              ],
+              "prerequisites": [
+                "Measuring angles with a protractor"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Number Play",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Patterns of digits and palindromes",
+              "skills": [
+                "Find palindromic numbers and digit patterns",
+                "Use place value to reason about digits of a number"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Estimation and mental maths",
+              "skills": [
+                "Estimate sums and differences sensibly",
+                "Add and subtract mentally using convenient numbers"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Number puzzles and games",
+              "skills": [
+                "Solve number puzzles using logical reasoning",
+                "Explain a winning strategy in a simple number game"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Data Handling and Presentation",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Collecting and organising data",
+              "skills": [
+                "Record data using tally marks",
+                "Organise data into a frequency table"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Pictographs",
+              "skills": [
+                "Read a pictograph with a scale",
+                "Draw a pictograph for given data"
+              ],
+              "prerequisites": [
+                "Collecting and organising data"
+              ]
+            },
+            {
+              "name": "Bar graphs",
+              "skills": [
+                "Read and interpret a bar graph",
+                "Draw a bar graph with a suitable scale"
+              ],
+              "prerequisites": [
+                "Pictographs"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Prime Time",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Factors and multiples",
+              "skills": [
+                "List the factors and multiples of a number",
+                "Find common factors and common multiples of two numbers"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Prime and composite numbers",
+              "skills": [
+                "Decide whether a number is prime or composite",
+                "Identify co-prime pairs of numbers"
+              ],
+              "prerequisites": [
+                "Factors and multiples"
+              ]
+            },
+            {
+              "name": "Prime factorisation",
+              "skills": [
+                "Write a number as a product of primes",
+                "Use prime factorisation to check divisibility"
+              ],
+              "prerequisites": [
+                "Prime and composite numbers"
+              ]
+            },
+            {
+              "name": "Divisibility tests",
+              "skills": [
+                "Apply divisibility tests for 2, 4, 5, 8 and 10",
+                "Use divisibility tests to find factors quickly"
+              ],
+              "prerequisites": [
+                "Factors and multiples"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Perimeter and Area",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Perimeter of polygons",
+              "skills": [
+                "Find the perimeter of rectangles, squares and triangles",
+                "Solve word problems on perimeter"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Area of rectangles and squares",
+              "skills": [
+                "Find area by counting unit squares",
+                "Calculate the area of a rectangle and a square"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Area of a triangle",
+              "skills": [
+                "Relate the area of a triangle to half a rectangle",
+                "Find the area of shapes made of rectangles and triangles"
+              ],
+              "prerequisites": [
+                "Area of rectangles and squares"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Fractions",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Fractions as equal parts of a whole",
+              "skills": [
+                "Name the fraction for equal shares of a whole",
+                "Compare unit fractions"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Fractions on the number line",
+              "skills": [
+                "Mark a fraction on the number line",
+                "Read fractions greater than one on the number line"
+              ],
+              "prerequisites": [
+                "Fractions as equal parts of a whole"
+              ]
+            },
+            {
+              "name": "Mixed fractions",
+              "skills": [
+                "Convert between mixed fractions and fractions greater than one",
+                "Show a mixed fraction as wholes and parts"
+              ],
+              "prerequisites": [
+                "Fractions on the number line"
+              ]
+            },
+            {
+              "name": "Equivalent fractions",
+              "skills": [
+                "Generate equivalent fractions",
+                "Write a fraction in its lowest terms"
+              ],
+              "prerequisites": [
+                "Fractions as equal parts of a whole",
+                "Factors and multiples"
+              ]
+            },
+            {
+              "name": "Comparing fractions",
+              "skills": [
+                "Compare fractions by making denominators the same",
+                "Order a set of fractions"
+              ],
+              "prerequisites": [
+                "Equivalent fractions"
+              ]
+            },
+            {
+              "name": "Addition and subtraction of fractions",
+              "skills": [
+                "Add and subtract fractions with the same denominator",
+                "Add and subtract fractions with different denominators"
+              ],
+              "prerequisites": [
+                "Equivalent fractions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Playing with Constructions",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Drawing circles with a compass",
+              "skills": [
+                "Draw a circle of given radius",
+                "Mark points at a fixed distance from a given point"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Constructing squares and rectangles",
+              "skills": [
+                "Construct a square or rectangle of given sides",
+                "Check that opposite sides are equal and corners are right angles"
+              ],
+              "prerequisites": [
+                "Measuring angles with a protractor"
+              ]
+            },
+            {
+              "name": "Exploring diagonals of rectangles and squares",
+              "skills": [
+                "Draw and measure the diagonals of a rectangle",
+                "Construct a rectangle from a given diagonal"
+              ],
+              "prerequisites": [
+                "Constructing squares and rectangles"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Symmetry",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Line of symmetry",
+              "skills": [
+                "Find lines of symmetry of a figure",
+                "Complete a figure given its line of symmetry"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Rotational symmetry",
+              "skills": [
+                "Identify the angles of rotational symmetry of a figure",
+                "State the order of rotational symmetry"
+              ],
+              "prerequisites": [
+                "Measuring angles with a protractor"
+              ]
+            },
+            {
+              "name": "Symmetry in polygons and circles",
+              "skills": [
+                "Count lines of symmetry of regular polygons",
+                "Describe the symmetries of a circle"
+              ],
+              "prerequisites": [
+                "Line of symmetry",
+                "Rotational symmetry"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Other Side of Zero",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Positive and negative numbers",
+              "skills": [
+                "Use positive and negative numbers for real situations",
+                "Identify the inverse of a number"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Integers on the number line",
+              "skills": [
+                "Place integers on the number line",
+                "Compare and order integers"
+              ],
+              "prerequisites": [
+                "Positive and negative numbers"
+              ]
+            },
+            {
+              "name": "Addition and subtraction of integers",
+              "skills": [
+                "Add integers using the number line or tokens",
+                "Subtract integers by adding the inverse"
+              ],
+              "prerequisites": [
+                "Integers on the number line"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 6,
+      "subject": "Science",
+      "chapters": [
+        {
+          "name": "The Wonderful World of Science",
+          "est_periods": 4,
+          "topics": [
+            {
+              "name": "Science as a way of thinking",
+              "skills": [
+                "Describe science as asking questions about the world",
+                "Give examples of science in daily life"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "The scientific method",
+              "skills": [
+                "List the steps of a simple investigation",
+                "Frame a testable question from an observation"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Observing and recording",
+              "skills": [
+                "Make careful observations",
+                "Record observations in a table"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Diversity in the Living World",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Diversity in plants and animals",
+              "skills": [
+                "Observe and describe differences among plants and animals",
+                "Record features of living things seen nearby"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Grouping plants",
+              "skills": [
+                "Group plants as herbs, shrubs and trees",
+                "Relate leaf venation to root type"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Grouping animals",
+              "skills": [
+                "Group animals by how they move",
+                "Group animals by where they live"
+              ],
+              "prerequisites": [
+                "Diversity in plants and animals"
+              ]
+            },
+            {
+              "name": "Habitats and adaptations",
+              "skills": [
+                "Describe the features of a habitat",
+                "Explain how an adaptation helps an organism survive"
+              ],
+              "prerequisites": [
+                "Diversity in plants and animals"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mindful Eating: A Path to a Healthy Body",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Components of food",
+              "skills": [
+                "Name the main nutrients in food",
+                "State the role of carbohydrates, proteins, fats, vitamins and minerals"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Testing food for nutrients",
+              "skills": [
+                "Test a food item for starch",
+                "Test a food item for fat and protein"
+              ],
+              "prerequisites": [
+                "Components of food"
+              ]
+            },
+            {
+              "name": "Balanced diet",
+              "skills": [
+                "Plan a balanced meal from local foods",
+                "Explain why roughage and water are needed"
+              ],
+              "prerequisites": [
+                "Components of food"
+              ]
+            },
+            {
+              "name": "Deficiency diseases",
+              "skills": [
+                "Match a deficiency disease with the missing nutrient",
+                "Suggest foods that prevent a deficiency disease"
+              ],
+              "prerequisites": [
+                "Components of food"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Magnets",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Magnetic and non-magnetic materials",
+              "skills": [
+                "Sort materials as magnetic or non-magnetic",
+                "Identify the poles of a magnet"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Attraction and repulsion between magnets",
+              "skills": [
+                "Predict whether two poles attract or repel",
+                "Show that like poles repel"
+              ],
+              "prerequisites": [
+                "Magnetic and non-magnetic materials"
+              ]
+            },
+            {
+              "name": "Finding directions with a magnet",
+              "skills": [
+                "Show that a freely suspended magnet rests north-south",
+                "Use a magnetic compass to find directions"
+              ],
+              "prerequisites": [
+                "Magnetic and non-magnetic materials"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Measurement of Length and Motion",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Standard units of length",
+              "skills": [
+                "Explain why standard units are needed",
+                "Convert between km, m, cm and mm"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Measuring length correctly",
+              "skills": [
+                "Measure a length correctly with a scale",
+                "Measure the length of a curved line with a thread"
+              ],
+              "prerequisites": [
+                "Standard units of length"
+              ]
+            },
+            {
+              "name": "Types of motion",
+              "skills": [
+                "Describe position using a reference point",
+                "Classify motion as linear, circular or oscillatory"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Materials Around Us",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Classifying materials",
+              "skills": [
+                "Group objects by the material they are made of",
+                "Give reasons for choosing a material for an object"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Properties of materials",
+              "skills": [
+                "Compare materials for lustre, hardness and transparency",
+                "Test whether a material is soluble in water"
+              ],
+              "prerequisites": [
+                "Classifying materials"
+              ]
+            },
+            {
+              "name": "Mass and volume of matter",
+              "skills": [
+                "State that matter has mass and occupies space",
+                "Compare heavy and light materials of the same size"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Temperature and its Measurement",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Hot and cold",
+              "skills": [
+                "Explain why touch is not a reliable measure of hotness",
+                "Define temperature as a measure of hotness"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Clinical thermometer",
+              "skills": [
+                "Measure body temperature safely with a digital thermometer",
+                "State normal human body temperature"
+              ],
+              "prerequisites": [
+                "Hot and cold"
+              ]
+            },
+            {
+              "name": "Laboratory thermometer and temperature scales",
+              "skills": [
+                "Read a laboratory thermometer correctly",
+                "Name the Celsius, Fahrenheit and Kelvin scales"
+              ],
+              "prerequisites": [
+                "Hot and cold"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A Journey through States of Water",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "States of water",
+              "skills": [
+                "Describe solid, liquid and gas in terms of shape and volume",
+                "Identify the states of water in daily life"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Evaporation and condensation",
+              "skills": [
+                "Explain evaporation and condensation with examples",
+                "List conditions that speed up evaporation"
+              ],
+              "prerequisites": [
+                "States of water"
+              ]
+            },
+            {
+              "name": "The water cycle",
+              "skills": [
+                "Draw and label the water cycle",
+                "Explain how clouds and rain form"
+              ],
+              "prerequisites": [
+                "Evaporation and condensation"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Methods of Separation in Everyday Life",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Handpicking, threshing and winnowing",
+              "skills": [
+                "Choose a method to separate grain from stalk and husk",
+                "Explain when handpicking is suitable"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Sieving, sedimentation, decantation and filtration",
+              "skills": [
+                "Separate an insoluble solid from a liquid",
+                "Choose a suitable filter for a mixture"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Evaporation and churning",
+              "skills": [
+                "Obtain salt from salt water by evaporation",
+                "Explain how churning separates butter"
+              ],
+              "prerequisites": [
+                "Evaporation and condensation"
+              ]
+            },
+            {
+              "name": "Magnetic separation",
+              "skills": [
+                "Separate iron filings from a mixture using a magnet",
+                "Combine methods to separate a three-part mixture"
+              ],
+              "prerequisites": [
+                "Magnetic and non-magnetic materials"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Living Creatures: Exploring their Characteristics",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Characteristics of living beings",
+              "skills": [
+                "List the features that distinguish living from non-living",
+                "Give evidence that plants are living"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Photosynthesis",
+              "skills": [
+                "State that green leaves make food using sunlight, water and air",
+                "Explain why plants need sunlight to grow"
+              ],
+              "prerequisites": [
+                "Characteristics of living beings"
+              ]
+            },
+            {
+              "name": "Germination of seeds",
+              "skills": [
+                "List the conditions needed for a seed to germinate",
+                "Set up an experiment to test one condition for germination"
+              ],
+              "prerequisites": [
+                "Characteristics of living beings"
+              ]
+            },
+            {
+              "name": "Life cycles of plants and animals",
+              "skills": [
+                "Describe the life cycle of a plant",
+                "Describe the life cycles of a mosquito and a frog"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Nature's Treasures",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Air and water as resources",
+              "skills": [
+                "Name the main gases in air and their uses",
+                "Suggest ways to save water at home and school"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Energy from the Sun and forests",
+              "skills": [
+                "Explain why the Sun is the main source of energy",
+                "Describe the importance of forests"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Soil, rocks, minerals and fossil fuels",
+              "skills": [
+                "Describe how soil forms from rocks",
+                "Give uses of minerals and fossil fuels"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Renewable and non-renewable resources",
+              "skills": [
+                "Classify resources as renewable or non-renewable",
+                "Suggest ways to use resources responsibly"
+              ],
+              "prerequisites": [
+                "Soil, rocks, minerals and fossil fuels"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Beyond Earth",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Stars and constellations",
+              "skills": [
+                "Identify a few constellations in the night sky",
+                "Locate the Pole Star using the Big Dipper"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "The solar system",
+              "skills": [
+                "Name the planets in order from the Sun",
+                "Distinguish a planet from a star"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "The Moon and other objects in space",
+              "skills": [
+                "Describe the Moon as a natural satellite of the Earth",
+                "Describe comets, asteroids and our galaxy"
+              ],
+              "prerequisites": [
+                "The solar system"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 7,
+      "subject": "Mathematics",
+      "chapters": [
+        {
+          "name": "Large Numbers Around Us",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Lakhs and crores",
+              "skills": [
+                "Read and write numbers up to crores",
+                "Use Indian place value to expand a large number"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Indian and international number systems",
+              "skills": [
+                "Place commas in both number systems",
+                "Convert between lakhs, crores, millions and billions"
+              ],
+              "prerequisites": [
+                "Lakhs and crores"
+              ]
+            },
+            {
+              "name": "Rounding and estimating large numbers",
+              "skills": [
+                "Round a large number to a given place",
+                "Estimate products and quotients of large numbers"
+              ],
+              "prerequisites": [
+                "Lakhs and crores",
+                "Estimation and mental maths"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Arithmetic Expressions",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Reading and comparing arithmetic expressions",
+              "skills": [
+                "Evaluate a simple arithmetic expression",
+                "Compare two expressions without fully calculating them"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Terms and brackets in expressions",
+              "skills": [
+                "Identify the terms of an expression",
+                "Evaluate expressions with brackets in the correct order"
+              ],
+              "prerequisites": [
+                "Reading and comparing arithmetic expressions"
+              ]
+            },
+            {
+              "name": "Distributive property with numbers",
+              "skills": [
+                "Remove brackets using the distributive property",
+                "Use the distributive property for quick calculation"
+              ],
+              "prerequisites": [
+                "Terms and brackets in expressions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A Peek Beyond the Point",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Tenths and hundredths",
+              "skills": [
+                "Measure lengths in tenths and hundredths of a unit",
+                "Write tenths and hundredths as decimals"
+              ],
+              "prerequisites": [
+                "Fractions as equal parts of a whole"
+              ]
+            },
+            {
+              "name": "Decimal place value",
+              "skills": [
+                "State the place value of each digit in a decimal",
+                "Write a decimal in expanded form"
+              ],
+              "prerequisites": [
+                "Tenths and hundredths"
+              ]
+            },
+            {
+              "name": "Comparing decimals on the number line",
+              "skills": [
+                "Locate a decimal on the number line",
+                "Compare and order decimals"
+              ],
+              "prerequisites": [
+                "Decimal place value"
+              ]
+            },
+            {
+              "name": "Addition and subtraction of decimals",
+              "skills": [
+                "Add and subtract decimals by aligning place values",
+                "Solve money and measurement problems with decimals"
+              ],
+              "prerequisites": [
+                "Decimal place value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Expressions using Letter-Numbers",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Letter-numbers and algebraic expressions",
+              "skills": [
+                "Write a rule or pattern using a letter-number",
+                "Form an algebraic expression from a statement"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            },
+            {
+              "name": "Evaluating expressions by substitution",
+              "skills": [
+                "Find the value of an expression for a given value of the letter",
+                "Use formulas for perimeter with letter-numbers"
+              ],
+              "prerequisites": [
+                "Letter-numbers and algebraic expressions"
+              ]
+            },
+            {
+              "name": "Simplifying expressions with like terms",
+              "skills": [
+                "Identify like terms",
+                "Add and subtract like terms to simplify an expression"
+              ],
+              "prerequisites": [
+                "Letter-numbers and algebraic expressions",
+                "Distributive property with numbers"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Parallel and Intersecting Lines",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Intersecting lines and vertically opposite angles",
+              "skills": [
+                "Identify linear pairs and vertically opposite angles",
+                "Find unknown angles at a point of intersection"
+              ],
+              "prerequisites": [
+                "Types of angles"
+              ]
+            },
+            {
+              "name": "Perpendicular and parallel lines",
+              "skills": [
+                "Identify perpendicular and parallel lines",
+                "Draw parallel lines using a ruler and set square"
+              ],
+              "prerequisites": [
+                "Intersecting lines and vertically opposite angles"
+              ]
+            },
+            {
+              "name": "Transversals and angle pairs",
+              "skills": [
+                "Identify corresponding, alternate and interior angles",
+                "Find unknown angles when a transversal cuts parallel lines"
+              ],
+              "prerequisites": [
+                "Perpendicular and parallel lines"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Number Play",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Parity of numbers",
+              "skills": [
+                "Predict whether a sum or product is even or odd",
+                "Use parity to reason about puzzles"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Number grids and magic squares",
+              "skills": [
+                "Complete a magic square",
+                "Explain the properties of a 3 by 3 magic square"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Virahanka-Fibonacci numbers",
+              "skills": [
+                "Generate the Virahanka-Fibonacci sequence",
+                "Relate the sequence to counting rhythms of short and long syllables"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            },
+            {
+              "name": "Digits in disguise",
+              "skills": [
+                "Solve a cryptarithm where letters stand for digits",
+                "Justify each step using place value"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "A Tale of Three Intersecting Lines",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Constructing triangles from given sides",
+              "skills": [
+                "Construct a triangle given three side lengths",
+                "Classify triangles as equilateral, isosceles or scalene"
+              ],
+              "prerequisites": [
+                "Drawing circles with a compass"
+              ]
+            },
+            {
+              "name": "Triangle inequality",
+              "skills": [
+                "Check whether three lengths can form a triangle",
+                "State the triangle inequality"
+              ],
+              "prerequisites": [
+                "Constructing triangles from given sides"
+              ]
+            },
+            {
+              "name": "Angle sum property of a triangle",
+              "skills": [
+                "Find the third angle of a triangle",
+                "Use the exterior angle property"
+              ],
+              "prerequisites": [
+                "Transversals and angle pairs"
+              ]
+            },
+            {
+              "name": "Altitudes and types of triangles",
+              "skills": [
+                "Draw an altitude of a triangle",
+                "Classify triangles as acute, right or obtuse-angled"
+              ],
+              "prerequisites": [
+                "Angle sum property of a triangle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Working with Fractions",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Multiplication of fractions",
+              "skills": [
+                "Multiply a fraction by a whole number and by a fraction",
+                "Explain multiplication of fractions using area"
+              ],
+              "prerequisites": [
+                "Equivalent fractions"
+              ]
+            },
+            {
+              "name": "Division of fractions",
+              "skills": [
+                "Find the reciprocal of a fraction",
+                "Divide a fraction by a whole number and by a fraction"
+              ],
+              "prerequisites": [
+                "Multiplication of fractions"
+              ]
+            },
+            {
+              "name": "Word problems on fractions",
+              "skills": [
+                "Solve multi-step problems on fractions",
+                "Decide which operation a fraction problem needs"
+              ],
+              "prerequisites": [
+                "Division of fractions",
+                "Addition and subtraction of fractions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Geometric Twins",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Congruent figures",
+              "skills": [
+                "Check congruence of two figures by superimposition",
+                "Name corresponding parts of congruent figures"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "SSS and SAS congruence of triangles",
+              "skills": [
+                "Decide whether two triangles are congruent by SSS or SAS",
+                "Write a congruence statement with vertices in the correct order"
+              ],
+              "prerequisites": [
+                "Congruent figures",
+                "Constructing triangles from given sides"
+              ]
+            },
+            {
+              "name": "ASA and RHS congruence of triangles",
+              "skills": [
+                "Decide whether two triangles are congruent by ASA or RHS",
+                "Explain why SSA and AAA do not guarantee congruence"
+              ],
+              "prerequisites": [
+                "SSS and SAS congruence of triangles"
+              ]
+            },
+            {
+              "name": "Angles of isosceles and equilateral triangles",
+              "skills": [
+                "Show that angles opposite equal sides are equal",
+                "Find the angles of an equilateral triangle"
+              ],
+              "prerequisites": [
+                "SSS and SAS congruence of triangles",
+                "Angle sum property of a triangle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Operations with Integers",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Multiplication of integers",
+              "skills": [
+                "Multiply two integers with the correct sign",
+                "Explain the product of two negative integers using patterns"
+              ],
+              "prerequisites": [
+                "Addition and subtraction of integers"
+              ]
+            },
+            {
+              "name": "Division of integers",
+              "skills": [
+                "Divide integers with the correct sign",
+                "Relate division of integers to multiplication"
+              ],
+              "prerequisites": [
+                "Multiplication of integers"
+              ]
+            },
+            {
+              "name": "Expressions with integers",
+              "skills": [
+                "Evaluate expressions involving several integers",
+                "Use properties of operations to simplify integer calculations"
+              ],
+              "prerequisites": [
+                "Multiplication of integers",
+                "Terms and brackets in expressions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Finding Common Ground",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Highest common factor",
+              "skills": [
+                "Find the HCF of two or three numbers",
+                "Solve problems that need the largest common measure"
+              ],
+              "prerequisites": [
+                "Factors and multiples"
+              ]
+            },
+            {
+              "name": "Lowest common multiple",
+              "skills": [
+                "Find the LCM of two or three numbers",
+                "Solve problems on events that repeat together"
+              ],
+              "prerequisites": [
+                "Factors and multiples"
+              ]
+            },
+            {
+              "name": "HCF and LCM by prime factorisation",
+              "skills": [
+                "Find HCF and LCM using prime factorisation",
+                "Use the relation between HCF, LCM and the product of two numbers"
+              ],
+              "prerequisites": [
+                "Prime factorisation",
+                "Highest common factor",
+                "Lowest common multiple"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Another Peek Beyond the Point",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Multiplication of decimals",
+              "skills": [
+                "Multiply a decimal by 10, 100 and 1000",
+                "Multiply two decimals and place the decimal point correctly"
+              ],
+              "prerequisites": [
+                "Addition and subtraction of decimals",
+                "Multiplication of fractions"
+              ]
+            },
+            {
+              "name": "Division of decimals",
+              "skills": [
+                "Divide a decimal by a whole number",
+                "Divide a decimal by a decimal"
+              ],
+              "prerequisites": [
+                "Multiplication of decimals"
+              ]
+            },
+            {
+              "name": "Converting between fractions and decimals",
+              "skills": [
+                "Write a decimal as a fraction",
+                "Write a fraction as a decimal by division"
+              ],
+              "prerequisites": [
+                "Division of decimals"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Connecting the Dots",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Arithmetic mean",
+              "skills": [
+                "Calculate the mean of a data set",
+                "Explain the mean as a fair share"
+              ],
+              "prerequisites": [
+                "Collecting and organising data"
+              ]
+            },
+            {
+              "name": "Median and mode",
+              "skills": [
+                "Find the median of a data set",
+                "Choose a suitable representative value for given data"
+              ],
+              "prerequisites": [
+                "Arithmetic mean"
+              ]
+            },
+            {
+              "name": "Dot plots and double bar graphs",
+              "skills": [
+                "Draw a dot plot for a data set",
+                "Read and draw a double bar graph to compare two data sets"
+              ],
+              "prerequisites": [
+                "Bar graphs"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Constructions and Tilings",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Perpendicular bisector and angle bisector",
+              "skills": [
+                "Construct the perpendicular bisector of a line segment",
+                "Construct the bisector of an angle"
+              ],
+              "prerequisites": [
+                "Drawing circles with a compass"
+              ]
+            },
+            {
+              "name": "Constructing angles with ruler and compass",
+              "skills": [
+                "Construct angles of 60, 90 and 45 degrees",
+                "Copy a given angle"
+              ],
+              "prerequisites": [
+                "Perpendicular bisector and angle bisector"
+              ]
+            },
+            {
+              "name": "Tiling patterns",
+              "skills": [
+                "Decide whether a shape can tile a plane",
+                "Create a tiling using regular polygons"
+              ],
+              "prerequisites": [
+                "Angle sum property of a triangle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Finding the Unknown",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Forming equations from situations",
+              "skills": [
+                "Write an equation for a balance or word statement",
+                "Check whether a value is a solution of an equation"
+              ],
+              "prerequisites": [
+                "Letter-numbers and algebraic expressions"
+              ]
+            },
+            {
+              "name": "Solving simple equations",
+              "skills": [
+                "Solve one-step and two-step equations by doing the same operation on both sides",
+                "Verify the solution by substitution"
+              ],
+              "prerequisites": [
+                "Forming equations from situations",
+                "Addition and subtraction of integers"
+              ]
+            },
+            {
+              "name": "Applying equations to word problems",
+              "skills": [
+                "Translate a word problem into an equation",
+                "Solve the equation and interpret the answer"
+              ],
+              "prerequisites": [
+                "Solving simple equations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 7,
+      "subject": "Science",
+      "chapters": [
+        {
+          "name": "The Ever-Evolving World of Science",
+          "est_periods": 4,
+          "topics": [
+            {
+              "name": "Science as an ongoing process",
+              "skills": [
+                "Explain how scientific ideas change with new evidence",
+                "Link topics studied this year to everyday phenomena"
+              ],
+              "prerequisites": [
+                "The scientific method"
+              ]
+            },
+            {
+              "name": "Asking questions and designing investigations",
+              "skills": [
+                "Frame a question that can be investigated",
+                "Identify what to change, measure and keep the same"
+              ],
+              "prerequisites": [
+                "The scientific method"
+              ]
+            },
+            {
+              "name": "Working safely and recording results",
+              "skills": [
+                "Follow safety rules during activities",
+                "Record and present results clearly"
+              ],
+              "prerequisites": [
+                "Observing and recording"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Substances: Acidic, Basic, and Neutral",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Acidic, basic and neutral substances",
+              "skills": [
+                "Classify common substances as acidic, basic or neutral",
+                "Give examples of acids and bases at home"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Natural and synthetic indicators",
+              "skills": [
+                "Test a substance with litmus, turmeric and red rose extract",
+                "Infer the nature of a substance from an indicator colour change"
+              ],
+              "prerequisites": [
+                "Acidic, basic and neutral substances"
+              ]
+            },
+            {
+              "name": "Neutralisation",
+              "skills": [
+                "Describe what happens when an acid and a base are mixed",
+                "Explain everyday uses of neutralisation such as treating an ant bite"
+              ],
+              "prerequisites": [
+                "Natural and synthetic indicators"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Electricity: Circuits and their Components",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Electric cell, lamp and switch",
+              "skills": [
+                "Identify the terminals of a cell and a lamp",
+                "Explain the function of a switch"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Electric current and circuits",
+              "skills": [
+                "Make a simple circuit so that a lamp glows",
+                "Explain why current flows only in a closed circuit"
+              ],
+              "prerequisites": [
+                "Electric cell, lamp and switch"
+              ]
+            },
+            {
+              "name": "Circuit diagrams and symbols",
+              "skills": [
+                "Draw a circuit diagram using standard symbols",
+                "Connect cells correctly to make a battery"
+              ],
+              "prerequisites": [
+                "Electric current and circuits"
+              ]
+            },
+            {
+              "name": "Conductors and insulators",
+              "skills": [
+                "Test whether a material conducts electricity",
+                "Explain why wires are covered with plastic"
+              ],
+              "prerequisites": [
+                "Electric current and circuits",
+                "Classifying materials"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The World of Metals and Non-metals",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Physical properties of metals and non-metals",
+              "skills": [
+                "Compare metals and non-metals for lustre, malleability, ductility and sonority",
+                "Classify a material as a metal or non-metal"
+              ],
+              "prerequisites": [
+                "Properties of materials"
+              ]
+            },
+            {
+              "name": "Rusting and reactions with air and water",
+              "skills": [
+                "Identify the conditions needed for iron to rust",
+                "Describe how metals and non-metals react with oxygen"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Nature of metal and non-metal oxides",
+              "skills": [
+                "Show that metal oxides are basic and non-metal oxides are acidic",
+                "Use an indicator to test an oxide solution"
+              ],
+              "prerequisites": [
+                "Natural and synthetic indicators",
+                "Rusting and reactions with air and water"
+              ]
+            },
+            {
+              "name": "Uses of metals and non-metals",
+              "skills": [
+                "Relate uses of metals to their properties",
+                "Give uses of non-metals in daily life"
+              ],
+              "prerequisites": [
+                "Physical properties of metals and non-metals"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Changes Around Us: Physical and Chemical",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Physical changes",
+              "skills": [
+                "Identify a change in which no new substance forms",
+                "Give examples of reversible changes"
+              ],
+              "prerequisites": [
+                "States of water"
+              ]
+            },
+            {
+              "name": "Chemical changes",
+              "skills": [
+                "Identify signs that a new substance has formed",
+                "Describe burning and rusting as chemical changes"
+              ],
+              "prerequisites": [
+                "Physical changes"
+              ]
+            },
+            {
+              "name": "Combustion and conditions for burning",
+              "skills": [
+                "List the conditions needed for combustion",
+                "Explain how a fire can be put out"
+              ],
+              "prerequisites": [
+                "Chemical changes"
+              ]
+            },
+            {
+              "name": "Desirable and undesirable changes",
+              "skills": [
+                "Classify everyday changes as desirable or undesirable",
+                "Describe weathering and erosion as slow natural changes"
+              ],
+              "prerequisites": [
+                "Chemical changes"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Adolescence: A Stage of Growth and Change",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Physical changes during adolescence",
+              "skills": [
+                "Describe body changes that occur at puberty",
+                "Explain that the timing of changes varies between individuals"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Emotional and social changes",
+              "skills": [
+                "Describe emotional changes during adolescence",
+                "Suggest healthy ways to handle strong feelings"
+              ],
+              "prerequisites": [
+                "Physical changes during adolescence"
+              ]
+            },
+            {
+              "name": "Health, hygiene and nutrition in adolescence",
+              "skills": [
+                "Explain the importance of a balanced diet and personal hygiene",
+                "Describe menstrual hygiene practices"
+              ],
+              "prerequisites": [
+                "Balanced diet"
+              ]
+            },
+            {
+              "name": "Making safe choices",
+              "skills": [
+                "Explain the harm caused by tobacco, alcohol and drugs",
+                "Identify safe and respectful behaviour online and offline"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "Heat Transfer in Nature",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Conduction",
+              "skills": [
+                "Explain conduction in solids",
+                "Classify materials as good or poor conductors of heat"
+              ],
+              "prerequisites": [
+                "Hot and cold"
+              ]
+            },
+            {
+              "name": "Convection, land breeze and sea breeze",
+              "skills": [
+                "Explain convection in liquids and gases",
+                "Explain how land and sea breezes form"
+              ],
+              "prerequisites": [
+                "Conduction"
+              ]
+            },
+            {
+              "name": "Radiation",
+              "skills": [
+                "Explain how heat from the Sun reaches the Earth",
+                "Relate the colour of clothes to heat absorbed"
+              ],
+              "prerequisites": [
+                "Conduction"
+              ]
+            },
+            {
+              "name": "Water cycle and seepage of water",
+              "skills": [
+                "Describe how heat drives the water cycle",
+                "Explain how water seeps into the ground and recharges groundwater"
+              ],
+              "prerequisites": [
+                "The water cycle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Measurement of Time and Motion",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Measuring time",
+              "skills": [
+                "Describe how a simple pendulum is used to measure time",
+                "Measure the time period of a pendulum"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Speed",
+              "skills": [
+                "Calculate speed from distance and time",
+                "Use correct units of speed"
+              ],
+              "prerequisites": [
+                "Measuring time",
+                "Measuring length correctly"
+              ]
+            },
+            {
+              "name": "Uniform and non-uniform motion",
+              "skills": [
+                "Distinguish uniform from non-uniform linear motion",
+                "Calculate average speed for a journey"
+              ],
+              "prerequisites": [
+                "Speed",
+                "Types of motion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Life Processes in Animals",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Digestion in humans",
+              "skills": [
+                "Trace the path of food through the alimentary canal",
+                "State the function of each digestive organ"
+              ],
+              "prerequisites": [
+                "Components of food"
+              ]
+            },
+            {
+              "name": "Digestion in other animals",
+              "skills": [
+                "Describe how ruminants digest grass",
+                "Compare digestion in different animals"
+              ],
+              "prerequisites": [
+                "Digestion in humans"
+              ]
+            },
+            {
+              "name": "Respiration in humans",
+              "skills": [
+                "Describe the pathway of air during breathing",
+                "Distinguish breathing from respiration"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Respiration in other animals",
+              "skills": [
+                "Describe how fish, earthworms and insects breathe",
+                "Relate a breathing organ to the animal's habitat"
+              ],
+              "prerequisites": [
+                "Respiration in humans",
+                "Habitats and adaptations"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Life Processes in Plants",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Photosynthesis in leaves",
+              "skills": [
+                "State the raw materials and products of photosynthesis",
+                "Test a leaf for starch"
+              ],
+              "prerequisites": [
+                "Photosynthesis"
+              ]
+            },
+            {
+              "name": "Role of chlorophyll, sunlight and stomata",
+              "skills": [
+                "Show that sunlight and chlorophyll are needed for photosynthesis",
+                "Explain the role of stomata in gas exchange"
+              ],
+              "prerequisites": [
+                "Photosynthesis in leaves"
+              ]
+            },
+            {
+              "name": "Transport of water, minerals and food in plants",
+              "skills": [
+                "Explain how xylem carries water and minerals",
+                "Explain how phloem carries food"
+              ],
+              "prerequisites": [
+                "Photosynthesis in leaves"
+              ]
+            },
+            {
+              "name": "Respiration in plants",
+              "skills": [
+                "Explain that all parts of a plant respire",
+                "Compare photosynthesis and respiration"
+              ],
+              "prerequisites": [
+                "Photosynthesis in leaves"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Light: Shadows and Reflections",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Light travels in a straight line",
+              "skills": [
+                "Show that light travels in a straight line",
+                "Classify materials as transparent, translucent or opaque"
+              ],
+              "prerequisites": [
+                "Properties of materials"
+              ]
+            },
+            {
+              "name": "Shadows",
+              "skills": [
+                "Explain how a shadow forms",
+                "Predict how the size of a shadow changes with the position of the light source"
+              ],
+              "prerequisites": [
+                "Light travels in a straight line"
+              ]
+            },
+            {
+              "name": "Reflection in a plane mirror",
+              "skills": [
+                "Describe the image formed by a plane mirror",
+                "Explain lateral inversion"
+              ],
+              "prerequisites": [
+                "Light travels in a straight line"
+              ]
+            },
+            {
+              "name": "Pinhole camera, periscope and kaleidoscope",
+              "skills": [
+                "Make a pinhole camera and describe its image",
+                "Explain how a periscope uses two mirrors"
+              ],
+              "prerequisites": [
+                "Reflection in a plane mirror"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Earth, Moon, and the Sun",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Rotation of the Earth",
+              "skills": [
+                "Explain day and night using the rotation of the Earth",
+                "Explain the apparent motion of the Sun and stars"
+              ],
+              "prerequisites": [
+                "The solar system"
+              ]
+            },
+            {
+              "name": "Revolution of the Earth and seasons",
+              "skills": [
+                "Explain how the tilt of the Earth's axis causes seasons",
+                "Relate revolution to the length of a year"
+              ],
+              "prerequisites": [
+                "Rotation of the Earth"
+              ]
+            },
+            {
+              "name": "Solar and lunar eclipses",
+              "skills": [
+                "Explain how a solar eclipse occurs",
+                "Explain how a lunar eclipse occurs"
+              ],
+              "prerequisites": [
+                "Shadows",
+                "The Moon and other objects in space"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 8,
+      "subject": "Mathematics",
+      "chapters": [
+        {
+          "name": "A Square and A Cube",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Square numbers and their properties",
+              "skills": [
+                "Recognise perfect squares and their patterns",
+                "Decide from the units digit whether a number can be a perfect square"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            },
+            {
+              "name": "Square roots",
+              "skills": [
+                "Find the square root of a perfect square by prime factorisation",
+                "Estimate the square root of a number"
+              ],
+              "prerequisites": [
+                "Square numbers and their properties",
+                "Prime factorisation"
+              ]
+            },
+            {
+              "name": "Cube numbers and cube roots",
+              "skills": [
+                "Recognise perfect cubes",
+                "Find the cube root of a perfect cube by prime factorisation"
+              ],
+              "prerequisites": [
+                "Square roots"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Power Play",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Exponents and powers",
+              "skills": [
+                "Write repeated multiplication in exponential form",
+                "Evaluate powers of whole numbers and fractions"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Laws of exponents",
+              "skills": [
+                "Apply the laws of exponents to simplify expressions",
+                "Interpret zero and negative exponents"
+              ],
+              "prerequisites": [
+                "Exponents and powers"
+              ]
+            },
+            {
+              "name": "Scientific notation",
+              "skills": [
+                "Write very large and very small numbers in scientific notation",
+                "Compare numbers written in scientific notation"
+              ],
+              "prerequisites": [
+                "Laws of exponents",
+                "Lakhs and crores"
+              ]
+            },
+            {
+              "name": "Exponential growth",
+              "skills": [
+                "Describe how repeated doubling grows",
+                "Compare linear growth with exponential growth"
+              ],
+              "prerequisites": [
+                "Exponents and powers"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A Story of Numbers",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Early ways of counting and recording numbers",
+              "skills": [
+                "Describe counting by one-to-one matching and tally marks",
+                "Compare ancient numeral systems"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Place value and the Indian numeral system",
+              "skills": [
+                "Explain the role of zero in a place value system",
+                "Explain why place value makes calculation easier"
+              ],
+              "prerequisites": [
+                "Early ways of counting and recording numbers"
+              ]
+            },
+            {
+              "name": "Number systems with other bases",
+              "skills": [
+                "Write a number in base 2 or base 5",
+                "Convert a number from another base to base 10"
+              ],
+              "prerequisites": [
+                "Place value and the Indian numeral system",
+                "Exponents and powers"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Quadrilaterals",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Angle sum of a quadrilateral",
+              "skills": [
+                "Show that the angles of a quadrilateral add up to 360 degrees",
+                "Find an unknown angle of a quadrilateral"
+              ],
+              "prerequisites": [
+                "Angle sum property of a triangle"
+              ]
+            },
+            {
+              "name": "Rectangles and squares",
+              "skills": [
+                "State the properties of sides, angles and diagonals of rectangles and squares",
+                "Justify a property using congruent triangles"
+              ],
+              "prerequisites": [
+                "SSS and SAS congruence of triangles"
+              ]
+            },
+            {
+              "name": "Parallelograms and rhombuses",
+              "skills": [
+                "State the properties of a parallelogram and a rhombus",
+                "Find unknown sides and angles of a parallelogram"
+              ],
+              "prerequisites": [
+                "Transversals and angle pairs",
+                "Rectangles and squares"
+              ]
+            },
+            {
+              "name": "Kites and trapeziums",
+              "skills": [
+                "Identify kites and trapeziums and their properties",
+                "Classify quadrilaterals by their properties"
+              ],
+              "prerequisites": [
+                "Parallelograms and rhombuses"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Number Play",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Divisibility rules explained with algebra",
+              "skills": [
+                "Explain divisibility rules for 3, 9 and 11 using place value",
+                "Test large numbers for divisibility"
+              ],
+              "prerequisites": [
+                "Divisibility tests",
+                "Letter-numbers and algebraic expressions"
+              ]
+            },
+            {
+              "name": "Sums of consecutive numbers",
+              "skills": [
+                "Express numbers as sums of consecutive numbers",
+                "Use parity to explain patterns in such sums"
+              ],
+              "prerequisites": [
+                "Parity of numbers"
+              ]
+            },
+            {
+              "name": "Digit puzzles and remainders",
+              "skills": [
+                "Solve digit puzzles using algebra",
+                "Find remainders without full division"
+              ],
+              "prerequisites": [
+                "Digits in disguise"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "We Distribute, Yet Things Multiply",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Multiplying algebraic expressions",
+              "skills": [
+                "Multiply a monomial by a binomial",
+                "Multiply two binomials using the distributive property"
+              ],
+              "prerequisites": [
+                "Simplifying expressions with like terms",
+                "Distributive property with numbers"
+              ]
+            },
+            {
+              "name": "Algebraic identities",
+              "skills": [
+                "Derive the identities for the square of a sum and of a difference",
+                "Derive the identity for the difference of two squares"
+              ],
+              "prerequisites": [
+                "Multiplying algebraic expressions"
+              ]
+            },
+            {
+              "name": "Fast calculations using identities",
+              "skills": [
+                "Use identities to square numbers mentally",
+                "Use identities to find products quickly"
+              ],
+              "prerequisites": [
+                "Algebraic identities"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Proportional Reasoning-1",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Ratios and proportion",
+              "skills": [
+                "Write a ratio in its simplest form",
+                "Check whether two ratios are in proportion"
+              ],
+              "prerequisites": [
+                "Equivalent fractions"
+              ]
+            },
+            {
+              "name": "Rule of three and unitary method",
+              "skills": [
+                "Find a missing term in a proportion",
+                "Solve problems using the unitary method"
+              ],
+              "prerequisites": [
+                "Ratios and proportion"
+              ]
+            },
+            {
+              "name": "Dividing a quantity in a given ratio",
+              "skills": [
+                "Divide a quantity into parts in a given ratio",
+                "Solve mixture and sharing problems"
+              ],
+              "prerequisites": [
+                "Ratios and proportion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Fractions in Disguise",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Percentages",
+              "skills": [
+                "Convert between fractions, decimals and percentages",
+                "Find a percentage of a quantity"
+              ],
+              "prerequisites": [
+                "Converting between fractions and decimals"
+              ]
+            },
+            {
+              "name": "Percentage increase and decrease",
+              "skills": [
+                "Calculate percentage change",
+                "Find the new value after a percentage increase or decrease"
+              ],
+              "prerequisites": [
+                "Percentages"
+              ]
+            },
+            {
+              "name": "Profit, loss, discount and tax",
+              "skills": [
+                "Calculate profit or loss per cent",
+                "Find the price after discount and tax"
+              ],
+              "prerequisites": [
+                "Percentage increase and decrease"
+              ]
+            },
+            {
+              "name": "Simple and compound interest",
+              "skills": [
+                "Calculate simple interest",
+                "Calculate compound interest for two or three years"
+              ],
+              "prerequisites": [
+                "Percentage increase and decrease"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Baudhayana-Pythagoras Theorem",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Statement of the Baudhayana-Pythagoras theorem",
+              "skills": [
+                "State the theorem for a right-angled triangle",
+                "Verify the theorem using areas of squares on the sides"
+              ],
+              "prerequisites": [
+                "Square numbers and their properties",
+                "Altitudes and types of triangles"
+              ]
+            },
+            {
+              "name": "Finding lengths in right-angled triangles",
+              "skills": [
+                "Find the hypotenuse or a missing side",
+                "Solve real-life problems using the theorem"
+              ],
+              "prerequisites": [
+                "Statement of the Baudhayana-Pythagoras theorem",
+                "Square roots"
+              ]
+            },
+            {
+              "name": "Baudhayana triples",
+              "skills": [
+                "Check whether three numbers form a triple",
+                "Generate new triples from a known triple"
+              ],
+              "prerequisites": [
+                "Statement of the Baudhayana-Pythagoras theorem"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Proportional Reasoning-2",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Direct proportion",
+              "skills": [
+                "Identify quantities in direct proportion",
+                "Solve problems on direct proportion"
+              ],
+              "prerequisites": [
+                "Rule of three and unitary method"
+              ]
+            },
+            {
+              "name": "Inverse proportion",
+              "skills": [
+                "Identify quantities in inverse proportion",
+                "Solve problems on inverse proportion"
+              ],
+              "prerequisites": [
+                "Direct proportion"
+              ]
+            },
+            {
+              "name": "Problems on time, work and speed",
+              "skills": [
+                "Solve time and work problems",
+                "Solve problems on speed, distance and time"
+              ],
+              "prerequisites": [
+                "Inverse proportion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Some Geometric Themes",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Fractals and self-similar shapes",
+              "skills": [
+                "Describe a self-similar pattern",
+                "Draw the next stage of a simple fractal"
+              ],
+              "prerequisites": [
+                "Patterns in shapes"
+              ]
+            },
+            {
+              "name": "Nets of solids",
+              "skills": [
+                "Identify the solid formed by a given net",
+                "Draw a net of a cube, cuboid or pyramid"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Views and projections of solids",
+              "skills": [
+                "Draw the top, front and side views of a solid",
+                "Match a solid with its views"
+              ],
+              "prerequisites": [
+                "Nets of solids"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Tales by Dots and Lines",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Comparing data using mean and median",
+              "skills": [
+                "Compare two data sets using mean and median",
+                "Describe the effect of an extreme value on the mean"
+              ],
+              "prerequisites": [
+                "Median and mode"
+              ]
+            },
+            {
+              "name": "Line graphs",
+              "skills": [
+                "Read values and trends from a line graph",
+                "Draw a line graph for data that changes over time"
+              ],
+              "prerequisites": [
+                "Dot plots and double bar graphs"
+              ]
+            },
+            {
+              "name": "Linear graphs",
+              "skills": [
+                "Plot points on a coordinate grid and join them to form a straight line",
+                "Read values of one quantity from a linear graph of two related quantities"
+              ],
+              "prerequisites": [
+                "Line graphs",
+                "Direct proportion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Algebra Play",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Number tricks explained with algebra",
+              "skills": [
+                "Explain a think-of-a-number trick using algebra",
+                "Design a number trick of your own"
+              ],
+              "prerequisites": [
+                "Multiplying algebraic expressions"
+              ]
+            },
+            {
+              "name": "Linear equations in one variable",
+              "skills": [
+                "Solve equations with the variable on both sides",
+                "Solve equations with brackets and fractions"
+              ],
+              "prerequisites": [
+                "Solving simple equations"
+              ]
+            },
+            {
+              "name": "Word problems on linear equations",
+              "skills": [
+                "Form a linear equation from a word problem",
+                "Solve age, number and money problems"
+              ],
+              "prerequisites": [
+                "Linear equations in one variable"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Area",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Area of parallelograms and triangles",
+              "skills": [
+                "Find the area of a parallelogram",
+                "Find the area of a triangle from base and height"
+              ],
+              "prerequisites": [
+                "Area of a triangle"
+              ]
+            },
+            {
+              "name": "Area of trapeziums and rhombuses",
+              "skills": [
+                "Find the area of a trapezium",
+                "Find the area of a rhombus from its diagonals"
+              ],
+              "prerequisites": [
+                "Area of parallelograms and triangles",
+                "Kites and trapeziums"
+              ]
+            },
+            {
+              "name": "Area of polygons by dissection",
+              "skills": [
+                "Find the area of a polygon by splitting it into triangles and trapeziums",
+                "Rearrange a shape into another of equal area"
+              ],
+              "prerequisites": [
+                "Area of trapeziums and rhombuses"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 8,
+      "subject": "Science",
+      "chapters": [
+        {
+          "name": "Exploring the Investigative World of Science",
+          "est_periods": 4,
+          "topics": [
+            {
+              "name": "Planning a scientific investigation",
+              "skills": [
+                "Turn a question into a hypothesis",
+                "Plan a fair test with controlled variables"
+              ],
+              "prerequisites": [
+                "Asking questions and designing investigations"
+              ]
+            },
+            {
+              "name": "Collecting and analysing evidence",
+              "skills": [
+                "Record measurements systematically",
+                "Draw a conclusion supported by the data"
+              ],
+              "prerequisites": [
+                "Working safely and recording results"
+              ]
+            },
+            {
+              "name": "Communicating scientific findings",
+              "skills": [
+                "Present findings in a short report",
+                "Suggest improvements to an investigation"
+              ],
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "name": "The Invisible Living World: Beyond Our Naked Eye",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "The cell as the basic unit of life",
+              "skills": [
+                "Identify the cell membrane, cytoplasm and nucleus",
+                "Compare plant and animal cells"
+              ],
+              "prerequisites": [
+                "Characteristics of living beings"
+              ]
+            },
+            {
+              "name": "Using a microscope",
+              "skills": [
+                "Prepare a temporary slide of onion peel",
+                "Observe and draw cells seen under a microscope"
+              ],
+              "prerequisites": [
+                "The cell as the basic unit of life"
+              ]
+            },
+            {
+              "name": "Types of microorganisms",
+              "skills": [
+                "Name the main groups of microorganisms",
+                "Describe where microorganisms are found"
+              ],
+              "prerequisites": [
+                "The cell as the basic unit of life"
+              ]
+            },
+            {
+              "name": "Useful microorganisms",
+              "skills": [
+                "Explain the role of microorganisms in making curd and bread",
+                "Explain how microorganisms help clean the environment"
+              ],
+              "prerequisites": [
+                "Types of microorganisms"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Health: The Ultimate Treasure",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Health and healthy lifestyle",
+              "skills": [
+                "Describe health as physical, mental and social well-being",
+                "List habits that keep a person healthy"
+              ],
+              "prerequisites": [
+                "Balanced diet"
+              ]
+            },
+            {
+              "name": "Communicable diseases",
+              "skills": [
+                "Explain how communicable diseases spread",
+                "Suggest ways to prevent the spread of infection"
+              ],
+              "prerequisites": [
+                "Types of microorganisms"
+              ]
+            },
+            {
+              "name": "Non-communicable diseases",
+              "skills": [
+                "Give examples of non-communicable diseases",
+                "Link lifestyle choices to the risk of such diseases"
+              ],
+              "prerequisites": [
+                "Health and healthy lifestyle"
+              ]
+            },
+            {
+              "name": "Immunity, vaccines and antibiotics",
+              "skills": [
+                "Explain how vaccines protect the body",
+                "Explain why antibiotics must be used responsibly"
+              ],
+              "prerequisites": [
+                "Communicable diseases"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Electricity: Magnetic and Heating Effects",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Magnetic effect of electric current",
+              "skills": [
+                "Show that a current-carrying wire deflects a compass needle",
+                "Describe the magnetic effect of current"
+              ],
+              "prerequisites": [
+                "Electric current and circuits",
+                "Finding directions with a magnet"
+              ]
+            },
+            {
+              "name": "Electromagnets",
+              "skills": [
+                "Make a simple electromagnet",
+                "List factors that change the strength of an electromagnet"
+              ],
+              "prerequisites": [
+                "Magnetic effect of electric current"
+              ]
+            },
+            {
+              "name": "Heating effect of electric current",
+              "skills": [
+                "Explain why a wire becomes hot when current flows",
+                "Give examples of appliances that use the heating effect"
+              ],
+              "prerequisites": [
+                "Electric current and circuits"
+              ]
+            },
+            {
+              "name": "Electric cells and batteries",
+              "skills": [
+                "Describe how a simple cell produces electricity",
+                "Distinguish dry cells from rechargeable batteries"
+              ],
+              "prerequisites": [
+                "Circuit diagrams and symbols"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exploring Forces",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Force as a push or pull",
+              "skills": [
+                "Identify forces acting in everyday situations",
+                "Describe the effects of a force on motion and shape"
+              ],
+              "prerequisites": [
+                "Types of motion"
+              ]
+            },
+            {
+              "name": "Contact forces",
+              "skills": [
+                "Describe muscular force and friction as contact forces",
+                "Explain how friction can be increased or reduced"
+              ],
+              "prerequisites": [
+                "Force as a push or pull"
+              ]
+            },
+            {
+              "name": "Non-contact forces",
+              "skills": [
+                "Describe magnetic, electrostatic and gravitational forces",
+                "Give evidence that these forces act without contact"
+              ],
+              "prerequisites": [
+                "Force as a push or pull",
+                "Attraction and repulsion between magnets"
+              ]
+            },
+            {
+              "name": "Weight and floating",
+              "skills": [
+                "Distinguish mass from weight",
+                "Explain why some objects float and others sink in water"
+              ],
+              "prerequisites": [
+                "Non-contact forces",
+                "Mass and volume of matter"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pressure, Winds, Storms, and Cyclones",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Force and pressure",
+              "skills": [
+                "Define pressure as force per unit area",
+                "Explain how area changes the pressure produced by a force"
+              ],
+              "prerequisites": [
+                "Force as a push or pull"
+              ]
+            },
+            {
+              "name": "Pressure in liquids and air",
+              "skills": [
+                "Show that liquids exert pressure that increases with depth",
+                "Give evidence that air exerts pressure"
+              ],
+              "prerequisites": [
+                "Force and pressure"
+              ]
+            },
+            {
+              "name": "Formation of winds",
+              "skills": [
+                "Explain that air moves from high pressure to low pressure",
+                "Explain how uneven heating causes winds"
+              ],
+              "prerequisites": [
+                "Pressure in liquids and air",
+                "Convection, land breeze and sea breeze"
+              ]
+            },
+            {
+              "name": "Thunderstorms, lightning and cyclones",
+              "skills": [
+                "Describe how a thunderstorm and a cyclone develop",
+                "List safety measures during lightning and a cyclone"
+              ],
+              "prerequisites": [
+                "Formation of winds"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Particulate Nature of Matter",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Matter is made of particles",
+              "skills": [
+                "Give evidence that matter is made of tiny particles",
+                "Explain diffusion using particles"
+              ],
+              "prerequisites": [
+                "Mass and volume of matter"
+              ]
+            },
+            {
+              "name": "Particles in solids, liquids and gases",
+              "skills": [
+                "Compare the arrangement and movement of particles in the three states",
+                "Explain properties of each state using particles"
+              ],
+              "prerequisites": [
+                "Matter is made of particles",
+                "States of water"
+              ]
+            },
+            {
+              "name": "Change of state and particles",
+              "skills": [
+                "Explain melting and boiling using the particle model",
+                "Explain why temperature stays constant during a change of state"
+              ],
+              "prerequisites": [
+                "Particles in solids, liquids and gases"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Nature of Matter: Elements, Compounds, and Mixtures",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Mixtures",
+              "skills": [
+                "Distinguish uniform from non-uniform mixtures",
+                "Give examples of mixtures in daily life"
+              ],
+              "prerequisites": [
+                "Sieving, sedimentation, decantation and filtration"
+              ]
+            },
+            {
+              "name": "Elements",
+              "skills": [
+                "Define an element",
+                "Classify common elements as metals or non-metals"
+              ],
+              "prerequisites": [
+                "Physical properties of metals and non-metals"
+              ]
+            },
+            {
+              "name": "Compounds",
+              "skills": [
+                "Define a compound",
+                "Distinguish a compound from a mixture"
+              ],
+              "prerequisites": [
+                "Elements",
+                "Chemical changes"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Amazing World of Solutes, Solvents, and Solutions",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Solute, solvent and solution",
+              "skills": [
+                "Identify the solute and solvent in a solution",
+                "Describe a solution as a uniform mixture"
+              ],
+              "prerequisites": [
+                "Mixtures"
+              ]
+            },
+            {
+              "name": "Solubility and saturated solutions",
+              "skills": [
+                "Prepare a saturated solution",
+                "Describe how temperature affects solubility"
+              ],
+              "prerequisites": [
+                "Solute, solvent and solution"
+              ]
+            },
+            {
+              "name": "Density",
+              "skills": [
+                "Calculate density from mass and volume",
+                "Compare densities to predict floating and sinking"
+              ],
+              "prerequisites": [
+                "Mass and volume of matter",
+                "Weight and floating"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Light: Mirrors and Lenses",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Laws of reflection",
+              "skills": [
+                "State the laws of reflection",
+                "Measure the angles of incidence and reflection"
+              ],
+              "prerequisites": [
+                "Reflection in a plane mirror"
+              ]
+            },
+            {
+              "name": "Spherical mirrors",
+              "skills": [
+                "Distinguish concave from convex mirrors",
+                "Describe images formed by concave and convex mirrors and their uses"
+              ],
+              "prerequisites": [
+                "Laws of reflection"
+              ]
+            },
+            {
+              "name": "Lenses",
+              "skills": [
+                "Distinguish convex from concave lenses",
+                "Describe images formed by convex and concave lenses and their uses"
+              ],
+              "prerequisites": [
+                "Light travels in a straight line"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Keeping Time with the Skies",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Phases of the Moon",
+              "skills": [
+                "Explain why the Moon shows phases",
+                "Relate the phase of the Moon to its position"
+              ],
+              "prerequisites": [
+                "Solar and lunar eclipses"
+              ]
+            },
+            {
+              "name": "Calendars",
+              "skills": [
+                "Explain how the day, month and year are based on motions in the sky",
+                "Compare solar, lunar and luni-solar calendars"
+              ],
+              "prerequisites": [
+                "Phases of the Moon",
+                "Revolution of the Earth and seasons"
+              ]
+            },
+            {
+              "name": "Artificial satellites",
+              "skills": [
+                "Describe an artificial satellite",
+                "Give uses of satellites in communication and weather forecasting"
+              ],
+              "prerequisites": [
+                "The Moon and other objects in space"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "How Nature Works in Harmony",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Ecosystems and their components",
+              "skills": [
+                "Identify the biotic and abiotic components of an ecosystem",
+                "Describe interactions among organisms in a habitat"
+              ],
+              "prerequisites": [
+                "Habitats and adaptations"
+              ]
+            },
+            {
+              "name": "Food chains and food webs",
+              "skills": [
+                "Construct a food chain and a food web",
+                "Classify organisms as producers, consumers and decomposers"
+              ],
+              "prerequisites": [
+                "Ecosystems and their components",
+                "Photosynthesis in leaves"
+              ]
+            },
+            {
+              "name": "Balance in ecosystems",
+              "skills": [
+                "Predict the effect of removing one organism from a food web",
+                "Describe how human activities disturb an ecosystem"
+              ],
+              "prerequisites": [
+                "Food chains and food webs"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Our Home: Earth, a Unique Life Sustaining Planet",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Why the Earth supports life",
+              "skills": [
+                "List the conditions that make life possible on the Earth",
+                "Explain the importance of the Earth's distance from the Sun"
+              ],
+              "prerequisites": [
+                "The solar system"
+              ]
+            },
+            {
+              "name": "Air, water and land as life-support systems",
+              "skills": [
+                "Explain the role of the atmosphere in protecting life",
+                "Describe how air, water and land interact to sustain life"
+              ],
+              "prerequisites": [
+                "Air and water as resources"
+              ]
+            },
+            {
+              "name": "Continuity of life and reproduction",
+              "skills": [
+                "Explain why reproduction is needed for a species to continue",
+                "Distinguish asexual from sexual reproduction"
+              ],
+              "prerequisites": [
+                "Life cycles of plants and animals"
+              ]
+            },
+            {
+              "name": "Threats to the Earth and protecting it",
+              "skills": [
+                "Describe the effects of pollution and climate change",
+                "Suggest actions to protect the Earth"
+              ],
+              "prerequisites": [
+                "Renewable and non-renewable resources"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 9,
+      "subject": "Mathematics",
+      "chapters": [
+        {
+          "name": "Number Systems",
+          "est_periods": 16,
+          "topics": [
+            {
+              "name": "Rational numbers on the number line",
+              "skills": [
+                "Represent a rational number on the number line",
+                "Find rational numbers between two given rational numbers"
+              ],
+              "prerequisites": [
+                "Converting between fractions and decimals"
+              ]
+            },
+            {
+              "name": "Irrational numbers",
+              "skills": [
+                "Identify irrational numbers",
+                "Locate a square root such as root 2 on the number line"
+              ],
+              "prerequisites": [
+                "Square roots",
+                "Finding lengths in right-angled triangles"
+              ]
+            },
+            {
+              "name": "Decimal expansions of real numbers",
+              "skills": [
+                "Classify a decimal expansion as terminating, recurring or non-recurring",
+                "Convert a recurring decimal to the form p/q"
+              ],
+              "prerequisites": [
+                "Rational numbers on the number line"
+              ]
+            },
+            {
+              "name": "Operations on real numbers and rationalisation",
+              "skills": [
+                "Simplify expressions involving surds",
+                "Rationalise a denominator"
+              ],
+              "prerequisites": [
+                "Irrational numbers",
+                "Algebraic identities"
+              ]
+            },
+            {
+              "name": "Laws of exponents for real numbers",
+              "skills": [
+                "Simplify expressions with rational exponents",
+                "Convert between radical and exponential form"
+              ],
+              "prerequisites": [
+                "Laws of exponents"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Polynomials",
+          "est_periods": 20,
+          "topics": [
+            {
+              "name": "Polynomials in one variable",
+              "skills": [
+                "Identify the degree, terms and coefficients of a polynomial",
+                "Classify polynomials by degree and number of terms"
+              ],
+              "prerequisites": [
+                "Simplifying expressions with like terms"
+              ]
+            },
+            {
+              "name": "Zeroes of a polynomial",
+              "skills": [
+                "Find the value of a polynomial at a given point",
+                "Find the zero of a linear polynomial"
+              ],
+              "prerequisites": [
+                "Polynomials in one variable",
+                "Linear equations in one variable"
+              ]
+            },
+            {
+              "name": "Remainder and factor theorem",
+              "skills": [
+                "Use the factor theorem to check whether a linear polynomial is a factor",
+                "Factorise a quadratic or cubic polynomial"
+              ],
+              "prerequisites": [
+                "Zeroes of a polynomial"
+              ]
+            },
+            {
+              "name": "Algebraic identities for polynomials",
+              "skills": [
+                "Expand expressions using standard identities",
+                "Factorise expressions using identities for squares and cubes"
+              ],
+              "prerequisites": [
+                "Algebraic identities"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Coordinate Geometry",
+          "est_periods": 6,
+          "topics": [
+            {
+              "name": "The Cartesian system",
+              "skills": [
+                "Name the axes, origin and quadrants",
+                "State the coordinates of a given point"
+              ],
+              "prerequisites": [
+                "Linear graphs"
+              ]
+            },
+            {
+              "name": "Plotting points in the plane",
+              "skills": [
+                "Plot a point with given coordinates",
+                "Identify the quadrant or axis on which a point lies"
+              ],
+              "prerequisites": [
+                "The Cartesian system"
+              ]
+            },
+            {
+              "name": "Reading coordinates in context",
+              "skills": [
+                "Describe a position using coordinates",
+                "Find the distance of a point from each axis"
+              ],
+              "prerequisites": [
+                "The Cartesian system"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Linear Equations in Two Variables",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Linear equations in two variables and standard form",
+              "skills": [
+                "Write a linear equation in the form ax + by + c = 0",
+                "Form a linear equation in two variables from a statement"
+              ],
+              "prerequisites": [
+                "Linear equations in one variable"
+              ]
+            },
+            {
+              "name": "Solutions of a linear equation in two variables",
+              "skills": [
+                "Find several solutions of a linear equation in two variables",
+                "Check whether an ordered pair is a solution"
+              ],
+              "prerequisites": [
+                "Linear equations in two variables and standard form"
+              ]
+            },
+            {
+              "name": "Graph of a linear equation in two variables",
+              "skills": [
+                "Draw the graph of a linear equation in two variables",
+                "Read solutions from the graph"
+              ],
+              "prerequisites": [
+                "Solutions of a linear equation in two variables",
+                "Plotting points in the plane"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Introduction to Euclid's Geometry",
+          "est_periods": 6,
+          "topics": [
+            {
+              "name": "Euclid's definitions, axioms and postulates",
+              "skills": [
+                "Distinguish an axiom from a postulate",
+                "State Euclid's five postulates"
+              ],
+              "prerequisites": [
+                "Points, lines, rays and line segments"
+              ]
+            },
+            {
+              "name": "Proving simple results from axioms",
+              "skills": [
+                "Use Euclid's axioms to prove a simple result",
+                "Explain the terms theorem and proof"
+              ],
+              "prerequisites": [
+                "Euclid's definitions, axioms and postulates"
+              ]
+            },
+            {
+              "name": "Equivalent versions of the fifth postulate",
+              "skills": [
+                "State the fifth postulate in terms of parallel lines",
+                "Relate the fifth postulate to parallel lines"
+              ],
+              "prerequisites": [
+                "Euclid's definitions, axioms and postulates",
+                "Perpendicular and parallel lines"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lines and Angles",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Linear pair and vertically opposite angles",
+              "skills": [
+                "Prove that vertically opposite angles are equal",
+                "Apply the linear pair axiom to find angles"
+              ],
+              "prerequisites": [
+                "Intersecting lines and vertically opposite angles"
+              ]
+            },
+            {
+              "name": "Parallel lines and a transversal",
+              "skills": [
+                "Use properties of corresponding, alternate and co-interior angles",
+                "Prove that two lines are parallel using angle relations"
+              ],
+              "prerequisites": [
+                "Transversals and angle pairs"
+              ]
+            },
+            {
+              "name": "Lines parallel to the same line",
+              "skills": [
+                "Prove that lines parallel to the same line are parallel to each other",
+                "Solve multi-step angle problems with parallel lines"
+              ],
+              "prerequisites": [
+                "Parallel lines and a transversal"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Triangles",
+          "est_periods": 18,
+          "topics": [
+            {
+              "name": "Congruence criteria for triangles",
+              "skills": [
+                "Prove triangles congruent using SAS, ASA, AAS, SSS or RHS",
+                "Use CPCT to deduce equal parts"
+              ],
+              "prerequisites": [
+                "ASA and RHS congruence of triangles"
+              ]
+            },
+            {
+              "name": "Properties of an isosceles triangle",
+              "skills": [
+                "Prove that angles opposite equal sides are equal",
+                "Prove the converse and apply it"
+              ],
+              "prerequisites": [
+                "Congruence criteria for triangles",
+                "Angles of isosceles and equilateral triangles"
+              ]
+            },
+            {
+              "name": "Writing proofs with congruent triangles",
+              "skills": [
+                "Choose a suitable pair of triangles for a proof",
+                "Write a logical step-by-step proof"
+              ],
+              "prerequisites": [
+                "Congruence criteria for triangles"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Quadrilaterals",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Properties of a parallelogram",
+              "skills": [
+                "Prove that a diagonal divides a parallelogram into two congruent triangles",
+                "Prove properties of the sides, angles and diagonals of a parallelogram"
+              ],
+              "prerequisites": [
+                "Parallelograms and rhombuses",
+                "Congruence criteria for triangles"
+              ]
+            },
+            {
+              "name": "Conditions for a quadrilateral to be a parallelogram",
+              "skills": [
+                "Decide whether a quadrilateral is a parallelogram from given conditions",
+                "Prove results about rectangles, rhombuses and squares"
+              ],
+              "prerequisites": [
+                "Properties of a parallelogram"
+              ]
+            },
+            {
+              "name": "Mid-point theorem",
+              "skills": [
+                "State and prove the mid-point theorem",
+                "Apply the mid-point theorem and its converse"
+              ],
+              "prerequisites": [
+                "Properties of a parallelogram"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Circles",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Chords and the angles they subtend at the centre",
+              "skills": [
+                "Prove that equal chords subtend equal angles at the centre",
+                "Apply the converse result"
+              ],
+              "prerequisites": [
+                "Congruence criteria for triangles"
+              ]
+            },
+            {
+              "name": "Perpendicular from the centre to a chord",
+              "skills": [
+                "Prove that the perpendicular from the centre bisects a chord",
+                "Relate the lengths of chords to their distances from the centre"
+              ],
+              "prerequisites": [
+                "Chords and the angles they subtend at the centre",
+                "Finding lengths in right-angled triangles"
+              ]
+            },
+            {
+              "name": "Angles subtended by an arc",
+              "skills": [
+                "Use the result that the angle at the centre is double the angle at the circumference",
+                "Use the result that angles in the same segment are equal"
+              ],
+              "prerequisites": [
+                "Chords and the angles they subtend at the centre"
+              ]
+            },
+            {
+              "name": "Cyclic quadrilaterals",
+              "skills": [
+                "Use the result that opposite angles of a cyclic quadrilateral are supplementary",
+                "Decide whether four points are concyclic"
+              ],
+              "prerequisites": [
+                "Angles subtended by an arc"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Heron's Formula",
+          "est_periods": 6,
+          "topics": [
+            {
+              "name": "Area of a triangle by Heron's formula",
+              "skills": [
+                "Calculate the semi-perimeter of a triangle",
+                "Find the area of a triangle from its three sides"
+              ],
+              "prerequisites": [
+                "Area of parallelograms and triangles",
+                "Square roots"
+              ]
+            },
+            {
+              "name": "Heron's formula for special triangles",
+              "skills": [
+                "Find the area of an equilateral or isosceles triangle using Heron's formula",
+                "Compare the result with half base times height"
+              ],
+              "prerequisites": [
+                "Area of a triangle by Heron's formula"
+              ]
+            },
+            {
+              "name": "Applications of Heron's formula",
+              "skills": [
+                "Solve real-life area problems using Heron's formula",
+                "Find a cost from an area and a rate"
+              ],
+              "prerequisites": [
+                "Area of a triangle by Heron's formula"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Surface Areas and Volumes",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Surface area of a right circular cone",
+              "skills": [
+                "Find the slant height of a cone",
+                "Calculate the curved and total surface area of a cone"
+              ],
+              "prerequisites": [
+                "Finding lengths in right-angled triangles"
+              ]
+            },
+            {
+              "name": "Surface area of a sphere and hemisphere",
+              "skills": [
+                "Calculate the surface area of a sphere",
+                "Calculate the curved and total surface area of a hemisphere"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Volume of a right circular cone",
+              "skills": [
+                "Calculate the volume of a cone",
+                "Relate the volume of a cone to that of a cylinder of the same base and height"
+              ],
+              "prerequisites": [
+                "Surface area of a right circular cone"
+              ]
+            },
+            {
+              "name": "Volume of a sphere and hemisphere",
+              "skills": [
+                "Calculate the volume of a sphere and a hemisphere",
+                "Solve problems on melting and recasting solids"
+              ],
+              "prerequisites": [
+                "Surface area of a sphere and hemisphere"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Statistics",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Bar graphs for statistical data",
+              "skills": [
+                "Draw a bar graph for categorical data",
+                "Interpret and compare data from a bar graph"
+              ],
+              "prerequisites": [
+                "Dot plots and double bar graphs"
+              ]
+            },
+            {
+              "name": "Histograms",
+              "skills": [
+                "Draw a histogram for a continuous grouped frequency distribution",
+                "Draw a histogram with unequal class widths"
+              ],
+              "prerequisites": [
+                "Bar graphs for statistical data"
+              ]
+            },
+            {
+              "name": "Frequency polygons",
+              "skills": [
+                "Draw a frequency polygon with or without a histogram",
+                "Compare two distributions using frequency polygons"
+              ],
+              "prerequisites": [
+                "Histograms"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 9,
+      "subject": "Science",
+      "chapters": [
+        {
+          "name": "Matter in Our Surroundings",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Physical nature of matter",
+              "skills": [
+                "Give evidence that matter is made of particles",
+                "State the characteristics of particles of matter"
+              ],
+              "prerequisites": [
+                "Matter is made of particles"
+              ]
+            },
+            {
+              "name": "States of matter",
+              "skills": [
+                "Compare solids, liquids and gases using properties of particles",
+                "Explain compressibility and diffusion in the three states"
+              ],
+              "prerequisites": [
+                "Particles in solids, liquids and gases"
+              ]
+            },
+            {
+              "name": "Interconversion of states of matter",
+              "skills": [
+                "Explain the effect of temperature and pressure on the state of matter",
+                "Define melting point, boiling point and latent heat"
+              ],
+              "prerequisites": [
+                "Change of state and particles"
+              ]
+            },
+            {
+              "name": "Evaporation and cooling",
+              "skills": [
+                "List the factors that affect the rate of evaporation",
+                "Explain why evaporation causes cooling"
+              ],
+              "prerequisites": [
+                "Interconversion of states of matter"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Is Matter Around Us Pure?",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Pure substances and mixtures",
+              "skills": [
+                "Distinguish a pure substance from a mixture",
+                "Classify mixtures as homogeneous or heterogeneous"
+              ],
+              "prerequisites": [
+                "Mixtures"
+              ]
+            },
+            {
+              "name": "Solutions and concentration",
+              "skills": [
+                "Calculate the concentration of a solution as mass percentage",
+                "Distinguish saturated from unsaturated solutions"
+              ],
+              "prerequisites": [
+                "Solubility and saturated solutions"
+              ]
+            },
+            {
+              "name": "Suspensions and colloids",
+              "skills": [
+                "Compare solutions, suspensions and colloids",
+                "Explain the Tyndall effect"
+              ],
+              "prerequisites": [
+                "Solutions and concentration"
+              ]
+            },
+            {
+              "name": "Physical and chemical changes in matter",
+              "skills": [
+                "Classify a change as physical or chemical",
+                "Give reasons for the classification"
+              ],
+              "prerequisites": [
+                "Chemical changes"
+              ]
+            },
+            {
+              "name": "Elements and compounds as pure substances",
+              "skills": [
+                "Classify substances as elements, compounds or mixtures",
+                "Compare the properties of a compound with those of its elements"
+              ],
+              "prerequisites": [
+                "Compounds"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Atoms and Molecules",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Laws of chemical combination",
+              "skills": [
+                "State the law of conservation of mass",
+                "State the law of constant proportions and apply it"
+              ],
+              "prerequisites": [
+                "Compounds"
+              ]
+            },
+            {
+              "name": "Atoms and atomic mass",
+              "skills": [
+                "Write the symbols of common elements",
+                "Explain the meaning of atomic mass unit"
+              ],
+              "prerequisites": [
+                "Laws of chemical combination"
+              ]
+            },
+            {
+              "name": "Molecules and ions",
+              "skills": [
+                "Distinguish atoms, molecules and ions",
+                "State the atomicity of common molecules"
+              ],
+              "prerequisites": [
+                "Atoms and atomic mass"
+              ]
+            },
+            {
+              "name": "Writing chemical formulae",
+              "skills": [
+                "Write the formula of a compound from the valencies of its ions",
+                "Name a simple compound from its formula"
+              ],
+              "prerequisites": [
+                "Molecules and ions"
+              ]
+            },
+            {
+              "name": "Molecular mass and formula unit mass",
+              "skills": [
+                "Calculate the molecular mass of a compound",
+                "Calculate the formula unit mass of an ionic compound"
+              ],
+              "prerequisites": [
+                "Writing chemical formulae"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Structure of the Atom",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Sub-atomic particles",
+              "skills": [
+                "Name the three sub-atomic particles and their charges",
+                "Describe how the electron and proton were discovered"
+              ],
+              "prerequisites": [
+                "Atoms and atomic mass"
+              ]
+            },
+            {
+              "name": "Models of the atom",
+              "skills": [
+                "Describe the atomic models of Thomson, Rutherford and Bohr",
+                "State the conclusions of Rutherford's scattering experiment"
+              ],
+              "prerequisites": [
+                "Sub-atomic particles"
+              ]
+            },
+            {
+              "name": "Electron distribution and valency",
+              "skills": [
+                "Write the electronic configuration of the first eighteen elements",
+                "Deduce the valency of an element from its configuration"
+              ],
+              "prerequisites": [
+                "Models of the atom"
+              ]
+            },
+            {
+              "name": "Atomic number, mass number, isotopes and isobars",
+              "skills": [
+                "Find the numbers of protons, neutrons and electrons in an atom",
+                "Distinguish isotopes from isobars"
+              ],
+              "prerequisites": [
+                "Sub-atomic particles"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Fundamental Unit of Life",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Discovery of the cell and cell theory",
+              "skills": [
+                "Describe the cell as the basic unit of life",
+                "Distinguish unicellular from multicellular organisms"
+              ],
+              "prerequisites": [
+                "The cell as the basic unit of life"
+              ]
+            },
+            {
+              "name": "Plasma membrane and cell wall",
+              "skills": [
+                "Explain diffusion and osmosis across the plasma membrane",
+                "Predict what happens to a cell in hypotonic and hypertonic solutions"
+              ],
+              "prerequisites": [
+                "Discovery of the cell and cell theory"
+              ]
+            },
+            {
+              "name": "Nucleus and cytoplasm",
+              "skills": [
+                "Describe the structure and function of the nucleus",
+                "Distinguish prokaryotic from eukaryotic cells"
+              ],
+              "prerequisites": [
+                "Discovery of the cell and cell theory"
+              ]
+            },
+            {
+              "name": "Cell organelles",
+              "skills": [
+                "State the functions of mitochondria, plastids, endoplasmic reticulum, Golgi apparatus, lysosomes and vacuoles",
+                "Compare plant and animal cells"
+              ],
+              "prerequisites": [
+                "Nucleus and cytoplasm"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Tissues",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Meristematic tissue",
+              "skills": [
+                "Identify the types of meristematic tissue and their locations",
+                "Explain the role of meristems in plant growth"
+              ],
+              "prerequisites": [
+                "Cell organelles"
+              ]
+            },
+            {
+              "name": "Permanent tissues in plants",
+              "skills": [
+                "Distinguish simple from complex permanent tissues",
+                "State the functions of xylem and phloem"
+              ],
+              "prerequisites": [
+                "Meristematic tissue",
+                "Transport of water, minerals and food in plants"
+              ]
+            },
+            {
+              "name": "Epithelial and connective tissues",
+              "skills": [
+                "Identify types of epithelial tissue and their functions",
+                "Describe blood, bone, cartilage and other connective tissues"
+              ],
+              "prerequisites": [
+                "Cell organelles"
+              ]
+            },
+            {
+              "name": "Muscular and nervous tissues",
+              "skills": [
+                "Compare striated, smooth and cardiac muscle",
+                "Describe the structure of a neuron"
+              ],
+              "prerequisites": [
+                "Epithelial and connective tissues"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Motion",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Distance and displacement",
+              "skills": [
+                "Distinguish distance from displacement",
+                "Calculate displacement for a given path"
+              ],
+              "prerequisites": [
+                "Uniform and non-uniform motion"
+              ]
+            },
+            {
+              "name": "Speed and velocity",
+              "skills": [
+                "Calculate average speed and average velocity",
+                "Distinguish uniform from non-uniform motion"
+              ],
+              "prerequisites": [
+                "Distance and displacement"
+              ]
+            },
+            {
+              "name": "Acceleration",
+              "skills": [
+                "Calculate acceleration from a change in velocity",
+                "Identify uniform and non-uniform acceleration"
+              ],
+              "prerequisites": [
+                "Speed and velocity"
+              ]
+            },
+            {
+              "name": "Graphs of motion",
+              "skills": [
+                "Interpret distance-time and velocity-time graphs",
+                "Find distance travelled from a velocity-time graph"
+              ],
+              "prerequisites": [
+                "Acceleration",
+                "Linear graphs"
+              ]
+            },
+            {
+              "name": "Equations of motion and uniform circular motion",
+              "skills": [
+                "Apply the three equations of motion to solve problems",
+                "Explain why uniform circular motion is accelerated"
+              ],
+              "prerequisites": [
+                "Graphs of motion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Force and Laws of Motion",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Balanced and unbalanced forces",
+              "skills": [
+                "Identify balanced and unbalanced forces on an object",
+                "Predict the effect of an unbalanced force"
+              ],
+              "prerequisites": [
+                "Force as a push or pull"
+              ]
+            },
+            {
+              "name": "First law of motion and inertia",
+              "skills": [
+                "State Newton's first law of motion",
+                "Explain everyday examples of inertia"
+              ],
+              "prerequisites": [
+                "Balanced and unbalanced forces"
+              ]
+            },
+            {
+              "name": "Second law of motion and momentum",
+              "skills": [
+                "Define momentum",
+                "Apply F = ma to solve numerical problems"
+              ],
+              "prerequisites": [
+                "First law of motion and inertia",
+                "Acceleration"
+              ]
+            },
+            {
+              "name": "Third law of motion",
+              "skills": [
+                "State Newton's third law of motion",
+                "Identify action and reaction pairs"
+              ],
+              "prerequisites": [
+                "Balanced and unbalanced forces"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gravitation",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Universal law of gravitation",
+              "skills": [
+                "State the universal law of gravitation",
+                "Calculate the gravitational force between two masses"
+              ],
+              "prerequisites": [
+                "Second law of motion and momentum"
+              ]
+            },
+            {
+              "name": "Free fall and acceleration due to gravity",
+              "skills": [
+                "Explain free fall",
+                "Solve problems on motion under gravity"
+              ],
+              "prerequisites": [
+                "Universal law of gravitation",
+                "Equations of motion and uniform circular motion"
+              ]
+            },
+            {
+              "name": "Mass and weight",
+              "skills": [
+                "Distinguish mass from weight",
+                "Calculate the weight of an object on the Earth and on the Moon"
+              ],
+              "prerequisites": [
+                "Free fall and acceleration due to gravity"
+              ]
+            },
+            {
+              "name": "Thrust, pressure and buoyancy",
+              "skills": [
+                "Calculate pressure from thrust and area",
+                "Explain buoyancy and why objects float or sink"
+              ],
+              "prerequisites": [
+                "Force and pressure",
+                "Density"
+              ]
+            },
+            {
+              "name": "Archimedes' principle",
+              "skills": [
+                "State Archimedes' principle",
+                "Give applications of Archimedes' principle"
+              ],
+              "prerequisites": [
+                "Thrust, pressure and buoyancy"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Work and Energy",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Work done by a force",
+              "skills": [
+                "State the conditions for work to be done",
+                "Calculate work done by a constant force"
+              ],
+              "prerequisites": [
+                "Second law of motion and momentum"
+              ]
+            },
+            {
+              "name": "Kinetic and potential energy",
+              "skills": [
+                "Calculate the kinetic energy of a moving object",
+                "Calculate the gravitational potential energy of an object at a height"
+              ],
+              "prerequisites": [
+                "Work done by a force"
+              ]
+            },
+            {
+              "name": "Law of conservation of energy",
+              "skills": [
+                "State the law of conservation of energy",
+                "Describe energy changes for a freely falling object"
+              ],
+              "prerequisites": [
+                "Kinetic and potential energy"
+              ]
+            },
+            {
+              "name": "Power",
+              "skills": [
+                "Define power and its unit",
+                "Calculate power and energy consumed in kilowatt-hours"
+              ],
+              "prerequisites": [
+                "Work done by a force"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sound",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Production and propagation of sound",
+              "skills": [
+                "Explain how vibrating objects produce sound",
+                "Explain why sound needs a medium and travels as a longitudinal wave"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Characteristics of a sound wave",
+              "skills": [
+                "Define wavelength, frequency, amplitude and speed of a sound wave",
+                "Relate pitch and loudness to frequency and amplitude"
+              ],
+              "prerequisites": [
+                "Production and propagation of sound"
+              ]
+            },
+            {
+              "name": "Reflection of sound, echo and reverberation",
+              "skills": [
+                "Explain echo and reverberation",
+                "Calculate distance using the time taken by an echo"
+              ],
+              "prerequisites": [
+                "Characteristics of a sound wave"
+              ]
+            },
+            {
+              "name": "Range of hearing and ultrasound",
+              "skills": [
+                "State the range of human hearing",
+                "Describe applications of ultrasound"
+              ],
+              "prerequisites": [
+                "Characteristics of a sound wave"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Improvement in Food Resources",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Improvement in crop yields",
+              "skills": [
+                "Describe crop variety improvement and its aims",
+                "Explain nutrient, irrigation and cropping pattern management"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Crop protection management",
+              "skills": [
+                "Describe methods to control weeds, insect pests and diseases",
+                "Describe safe storage of grains"
+              ],
+              "prerequisites": [
+                "Improvement in crop yields"
+              ]
+            },
+            {
+              "name": "Animal husbandry",
+              "skills": [
+                "Describe cattle and poultry farming practices",
+                "Describe fish production and bee-keeping"
+              ],
+              "prerequisites": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 10,
+      "subject": "Mathematics",
+      "chapters": [
+        {
+          "name": "Real Numbers",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Fundamental theorem of arithmetic",
+              "skills": [
+                "Express a composite number as a product of primes in a unique way",
+                "Use prime factorisation to reason about numbers"
+              ],
+              "prerequisites": [
+                "Prime factorisation"
+              ]
+            },
+            {
+              "name": "HCF and LCM using the fundamental theorem",
+              "skills": [
+                "Find HCF and LCM by prime factorisation",
+                "Solve word problems using HCF and LCM"
+              ],
+              "prerequisites": [
+                "Fundamental theorem of arithmetic",
+                "HCF and LCM by prime factorisation"
+              ]
+            },
+            {
+              "name": "Proving irrationality",
+              "skills": [
+                "Prove that root 2, root 3 and root 5 are irrational",
+                "Prove that expressions such as 3 + 2 root 5 are irrational"
+              ],
+              "prerequisites": [
+                "Irrational numbers",
+                "Fundamental theorem of arithmetic"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Polynomials",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Geometrical meaning of zeroes",
+              "skills": [
+                "Read the number of zeroes of a polynomial from its graph",
+                "Relate the zeroes to the points where the graph meets the x-axis"
+              ],
+              "prerequisites": [
+                "Zeroes of a polynomial"
+              ]
+            },
+            {
+              "name": "Zeroes and coefficients of a quadratic polynomial",
+              "skills": [
+                "Find the zeroes of a quadratic polynomial by factorisation",
+                "Verify the relationship between zeroes and coefficients"
+              ],
+              "prerequisites": [
+                "Geometrical meaning of zeroes",
+                "Remainder and factor theorem"
+              ]
+            },
+            {
+              "name": "Forming a quadratic polynomial from its zeroes",
+              "skills": [
+                "Form a quadratic polynomial from the sum and product of its zeroes",
+                "Find a missing coefficient from a condition on the zeroes"
+              ],
+              "prerequisites": [
+                "Zeroes and coefficients of a quadratic polynomial"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pair of Linear Equations in Two Variables",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Graphical solution of a pair of linear equations",
+              "skills": [
+                "Solve a pair of linear equations by drawing graphs",
+                "Decide from the graph whether a pair is consistent"
+              ],
+              "prerequisites": [
+                "Graph of a linear equation in two variables"
+              ]
+            },
+            {
+              "name": "Conditions for consistency",
+              "skills": [
+                "Compare ratios of coefficients to predict the number of solutions",
+                "Find the value of a constant for a given type of solution"
+              ],
+              "prerequisites": [
+                "Graphical solution of a pair of linear equations"
+              ]
+            },
+            {
+              "name": "Substitution method",
+              "skills": [
+                "Solve a pair of linear equations by substitution",
+                "Verify the solution in both equations"
+              ],
+              "prerequisites": [
+                "Solutions of a linear equation in two variables"
+              ]
+            },
+            {
+              "name": "Elimination method",
+              "skills": [
+                "Solve a pair of linear equations by elimination",
+                "Choose an efficient method for a given pair"
+              ],
+              "prerequisites": [
+                "Substitution method"
+              ]
+            },
+            {
+              "name": "Word problems on pairs of linear equations",
+              "skills": [
+                "Form a pair of linear equations from a situation",
+                "Solve the pair and interpret the answer"
+              ],
+              "prerequisites": [
+                "Elimination method"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Quadratic Equations",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Standard form of a quadratic equation",
+              "skills": [
+                "Identify a quadratic equation and write it in standard form",
+                "Form a quadratic equation from a situation"
+              ],
+              "prerequisites": [
+                "Polynomials in one variable"
+              ]
+            },
+            {
+              "name": "Solving quadratic equations by factorisation",
+              "skills": [
+                "Solve a quadratic equation by splitting the middle term",
+                "Check the roots by substitution"
+              ],
+              "prerequisites": [
+                "Standard form of a quadratic equation",
+                "Zeroes and coefficients of a quadratic polynomial"
+              ]
+            },
+            {
+              "name": "Quadratic formula",
+              "skills": [
+                "Solve a quadratic equation using the quadratic formula",
+                "Solve word problems leading to quadratic equations"
+              ],
+              "prerequisites": [
+                "Solving quadratic equations by factorisation"
+              ]
+            },
+            {
+              "name": "Nature of roots",
+              "skills": [
+                "Calculate the discriminant",
+                "Decide whether the roots are real and distinct, equal or not real"
+              ],
+              "prerequisites": [
+                "Quadratic formula"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Arithmetic Progressions",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Identifying arithmetic progressions",
+              "skills": [
+                "Decide whether a sequence is an AP",
+                "Find the first term and common difference"
+              ],
+              "prerequisites": [
+                "Number patterns and sequences"
+              ]
+            },
+            {
+              "name": "nth term of an AP",
+              "skills": [
+                "Find the nth term of an AP",
+                "Find which term of an AP a given number is"
+              ],
+              "prerequisites": [
+                "Identifying arithmetic progressions"
+              ]
+            },
+            {
+              "name": "Sum of first n terms of an AP",
+              "skills": [
+                "Find the sum of the first n terms of an AP",
+                "Solve word problems on the sum of an AP"
+              ],
+              "prerequisites": [
+                "nth term of an AP"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Triangles",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Similar figures",
+              "skills": [
+                "Distinguish similar figures from congruent figures",
+                "State the conditions for two polygons to be similar"
+              ],
+              "prerequisites": [
+                "Congruence criteria for triangles",
+                "Ratios and proportion"
+              ]
+            },
+            {
+              "name": "Basic proportionality theorem",
+              "skills": [
+                "State and prove the basic proportionality theorem",
+                "Apply the theorem and its converse to find lengths"
+              ],
+              "prerequisites": [
+                "Similar figures",
+                "Parallel lines and a transversal"
+              ]
+            },
+            {
+              "name": "Criteria for similarity of triangles",
+              "skills": [
+                "Prove triangles similar using AA, SSS or SAS",
+                "Find unknown sides using similar triangles"
+              ],
+              "prerequisites": [
+                "Basic proportionality theorem"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Coordinate Geometry",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Distance formula",
+              "skills": [
+                "Find the distance between two points",
+                "Check whether points are collinear or form a given shape"
+              ],
+              "prerequisites": [
+                "Plotting points in the plane",
+                "Finding lengths in right-angled triangles"
+              ]
+            },
+            {
+              "name": "Section formula",
+              "skills": [
+                "Find the coordinates of the point dividing a line segment in a given ratio",
+                "Find the ratio in which a point divides a line segment"
+              ],
+              "prerequisites": [
+                "Distance formula",
+                "Dividing a quantity in a given ratio"
+              ]
+            },
+            {
+              "name": "Mid-point of a line segment",
+              "skills": [
+                "Find the mid-point of a line segment",
+                "Use mid-points to solve problems on parallelograms"
+              ],
+              "prerequisites": [
+                "Section formula"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Introduction to Trigonometry",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Trigonometric ratios",
+              "skills": [
+                "Define sine, cosine and tangent for an acute angle of a right triangle",
+                "Find all trigonometric ratios given one ratio"
+              ],
+              "prerequisites": [
+                "Criteria for similarity of triangles",
+                "Finding lengths in right-angled triangles"
+              ]
+            },
+            {
+              "name": "Trigonometric ratios of specific angles",
+              "skills": [
+                "State the ratios for 0, 30, 45, 60 and 90 degrees",
+                "Evaluate expressions involving these values"
+              ],
+              "prerequisites": [
+                "Trigonometric ratios"
+              ]
+            },
+            {
+              "name": "Trigonometric identities",
+              "skills": [
+                "Prove the identity sin squared plus cos squared equals 1",
+                "Use the three basic identities to simplify expressions and prove results"
+              ],
+              "prerequisites": [
+                "Trigonometric ratios of specific angles"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Some Applications of Trigonometry",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Angles of elevation and depression",
+              "skills": [
+                "Identify the line of sight, angle of elevation and angle of depression",
+                "Draw a labelled diagram for a heights and distances problem"
+              ],
+              "prerequisites": [
+                "Trigonometric ratios of specific angles"
+              ]
+            },
+            {
+              "name": "Heights and distances with one right triangle",
+              "skills": [
+                "Find a height or distance using one right triangle",
+                "Choose the appropriate trigonometric ratio"
+              ],
+              "prerequisites": [
+                "Angles of elevation and depression"
+              ]
+            },
+            {
+              "name": "Heights and distances with two right triangles",
+              "skills": [
+                "Solve problems involving two angles of elevation or depression",
+                "Set up and solve the equations for two triangles"
+              ],
+              "prerequisites": [
+                "Heights and distances with one right triangle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Circles",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Tangent to a circle",
+              "skills": [
+                "Distinguish a tangent from a secant",
+                "State the number of tangents from a point inside, on and outside a circle"
+              ],
+              "prerequisites": [
+                "Chords and the angles they subtend at the centre"
+              ]
+            },
+            {
+              "name": "Tangent perpendicular to the radius",
+              "skills": [
+                "Prove that the tangent at a point is perpendicular to the radius through that point",
+                "Use this result to find lengths and angles"
+              ],
+              "prerequisites": [
+                "Tangent to a circle"
+              ]
+            },
+            {
+              "name": "Tangents from an external point",
+              "skills": [
+                "Prove that tangents from an external point are equal in length",
+                "Solve problems on tangents to a circle"
+              ],
+              "prerequisites": [
+                "Tangent perpendicular to the radius",
+                "Congruence criteria for triangles"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Areas Related to Circles",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Length of an arc",
+              "skills": [
+                "Find the length of an arc for a given angle",
+                "Find the perimeter of a sector"
+              ],
+              "prerequisites": [
+                "Ratios and proportion"
+              ]
+            },
+            {
+              "name": "Area of a sector",
+              "skills": [
+                "Find the area of a sector of a circle",
+                "Distinguish minor from major sectors"
+              ],
+              "prerequisites": [
+                "Length of an arc"
+              ]
+            },
+            {
+              "name": "Area of a segment",
+              "skills": [
+                "Find the area of a segment of a circle",
+                "Solve problems on areas of combined plane figures"
+              ],
+              "prerequisites": [
+                "Area of a sector"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Surface Areas and Volumes",
+          "est_periods": 10,
+          "topics": [
+            {
+              "name": "Surface area of a combination of solids",
+              "skills": [
+                "Identify the basic solids in a combined solid",
+                "Calculate the surface area of a combined solid"
+              ],
+              "prerequisites": [
+                "Surface area of a right circular cone",
+                "Surface area of a sphere and hemisphere"
+              ]
+            },
+            {
+              "name": "Volume of a combination of solids",
+              "skills": [
+                "Calculate the volume of a combined solid",
+                "Solve capacity problems"
+              ],
+              "prerequisites": [
+                "Volume of a right circular cone",
+                "Volume of a sphere and hemisphere"
+              ]
+            },
+            {
+              "name": "Problem solving with combined solids",
+              "skills": [
+                "Decide which surfaces are exposed in a combined solid",
+                "Solve multi-step problems on surface area and volume"
+              ],
+              "prerequisites": [
+                "Surface area of a combination of solids",
+                "Volume of a combination of solids"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Statistics",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Mean of grouped data",
+              "skills": [
+                "Find the mean of grouped data by the direct method",
+                "Use the assumed mean or step-deviation method"
+              ],
+              "prerequisites": [
+                "Arithmetic mean",
+                "Histograms"
+              ]
+            },
+            {
+              "name": "Mode of grouped data",
+              "skills": [
+                "Identify the modal class",
+                "Calculate the mode of grouped data"
+              ],
+              "prerequisites": [
+                "Mean of grouped data"
+              ]
+            },
+            {
+              "name": "Median of grouped data",
+              "skills": [
+                "Construct a cumulative frequency table",
+                "Calculate the median of grouped data"
+              ],
+              "prerequisites": [
+                "Mean of grouped data"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Probability",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Theoretical probability",
+              "skills": [
+                "Define the probability of an event with equally likely outcomes",
+                "Calculate the probability of a simple event"
+              ],
+              "prerequisites": [
+                "Ratios and proportion"
+              ]
+            },
+            {
+              "name": "Complementary, sure and impossible events",
+              "skills": [
+                "Use P(E) + P(not E) = 1",
+                "Identify sure and impossible events"
+              ],
+              "prerequisites": [
+                "Theoretical probability"
+              ]
+            },
+            {
+              "name": "Probability with coins, dice and cards",
+              "skills": [
+                "List the sample space for coins, dice and cards",
+                "Solve probability problems for these experiments"
+              ],
+              "prerequisites": [
+                "Theoretical probability"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "board": "CBSE",
+      "grade": 10,
+      "subject": "Science",
+      "chapters": [
+        {
+          "name": "Chemical Reactions and Equations",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Chemical equations and balancing",
+              "skills": [
+                "Write a word equation and a skeletal chemical equation",
+                "Balance a chemical equation"
+              ],
+              "prerequisites": [
+                "Writing chemical formulae"
+              ]
+            },
+            {
+              "name": "Combination and decomposition reactions",
+              "skills": [
+                "Identify combination and decomposition reactions",
+                "Distinguish exothermic from endothermic reactions"
+              ],
+              "prerequisites": [
+                "Chemical equations and balancing"
+              ]
+            },
+            {
+              "name": "Displacement and double displacement reactions",
+              "skills": [
+                "Identify displacement and double displacement reactions",
+                "Predict the products of a simple displacement reaction"
+              ],
+              "prerequisites": [
+                "Chemical equations and balancing"
+              ]
+            },
+            {
+              "name": "Oxidation and reduction",
+              "skills": [
+                "Identify the substance oxidised and the substance reduced",
+                "Explain corrosion and rancidity and how to prevent them"
+              ],
+              "prerequisites": [
+                "Combination and decomposition reactions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Acids, Bases and Salts",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Chemical properties of acids and bases",
+              "skills": [
+                "Describe reactions of acids and bases with metals, carbonates and each other",
+                "Use indicators to identify acids and bases"
+              ],
+              "prerequisites": [
+                "Neutralisation",
+                "Chemical equations and balancing"
+              ]
+            },
+            {
+              "name": "Acids and bases in water",
+              "skills": [
+                "Explain that acids give hydrogen ions and bases give hydroxide ions in water",
+                "Explain why acids must be diluted carefully"
+              ],
+              "prerequisites": [
+                "Chemical properties of acids and bases"
+              ]
+            },
+            {
+              "name": "pH scale",
+              "skills": [
+                "Use the pH scale to compare the strength of acids and bases",
+                "Explain the importance of pH in everyday life"
+              ],
+              "prerequisites": [
+                "Acids and bases in water"
+              ]
+            },
+            {
+              "name": "Salts and their uses",
+              "skills": [
+                "Predict the nature of a salt from its parent acid and base",
+                "Describe the preparation and uses of common salts such as baking soda and washing soda"
+              ],
+              "prerequisites": [
+                "pH scale"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Metals and Non-metals",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Chemical properties of metals",
+              "skills": [
+                "Describe reactions of metals with oxygen, water and acids",
+                "Arrange metals in order of reactivity"
+              ],
+              "prerequisites": [
+                "Displacement and double displacement reactions",
+                "Physical properties of metals and non-metals"
+              ]
+            },
+            {
+              "name": "Ionic compounds",
+              "skills": [
+                "Explain the formation of an ionic bond by electron transfer",
+                "State the properties of ionic compounds"
+              ],
+              "prerequisites": [
+                "Electron distribution and valency"
+              ]
+            },
+            {
+              "name": "Extraction of metals",
+              "skills": [
+                "Outline how metals are extracted according to their reactivity",
+                "Explain refining of metals"
+              ],
+              "prerequisites": [
+                "Chemical properties of metals",
+                "Oxidation and reduction"
+              ]
+            },
+            {
+              "name": "Corrosion and its prevention",
+              "skills": [
+                "Explain the conditions for corrosion",
+                "Describe methods of preventing corrosion including alloying"
+              ],
+              "prerequisites": [
+                "Chemical properties of metals"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Carbon and its Compounds",
+          "est_periods": 14,
+          "topics": [
+            {
+              "name": "Covalent bonding in carbon",
+              "skills": [
+                "Explain the formation of covalent bonds by sharing of electrons",
+                "Draw electron dot structures of simple molecules"
+              ],
+              "prerequisites": [
+                "Electron distribution and valency"
+              ]
+            },
+            {
+              "name": "Versatile nature of carbon and hydrocarbons",
+              "skills": [
+                "Explain catenation and tetravalency",
+                "Distinguish saturated from unsaturated hydrocarbons"
+              ],
+              "prerequisites": [
+                "Covalent bonding in carbon"
+              ]
+            },
+            {
+              "name": "Functional groups, homologous series and nomenclature",
+              "skills": [
+                "Identify common functional groups",
+                "Name simple carbon compounds"
+              ],
+              "prerequisites": [
+                "Versatile nature of carbon and hydrocarbons"
+              ]
+            },
+            {
+              "name": "Chemical properties of carbon compounds",
+              "skills": [
+                "Describe combustion, oxidation, addition and substitution reactions",
+                "Describe the properties of ethanol and ethanoic acid"
+              ],
+              "prerequisites": [
+                "Functional groups, homologous series and nomenclature"
+              ]
+            },
+            {
+              "name": "Soaps and detergents",
+              "skills": [
+                "Explain the cleansing action of soap",
+                "Compare soaps and detergents in hard water"
+              ],
+              "prerequisites": [
+                "Chemical properties of carbon compounds"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Life Processes",
+          "est_periods": 16,
+          "topics": [
+            {
+              "name": "Nutrition in plants and animals",
+              "skills": [
+                "Describe autotrophic nutrition and the steps of photosynthesis",
+                "Describe the human digestive system"
+              ],
+              "prerequisites": [
+                "Photosynthesis in leaves",
+                "Digestion in humans"
+              ]
+            },
+            {
+              "name": "Respiration in organisms",
+              "skills": [
+                "Distinguish aerobic from anaerobic respiration",
+                "Describe the human respiratory system"
+              ],
+              "prerequisites": [
+                "Respiration in humans",
+                "Cell organelles"
+              ]
+            },
+            {
+              "name": "Transportation in humans and plants",
+              "skills": [
+                "Describe the structure and working of the human heart and blood vessels",
+                "Describe transport of water and food in plants"
+              ],
+              "prerequisites": [
+                "Transport of water, minerals and food in plants",
+                "Epithelial and connective tissues"
+              ]
+            },
+            {
+              "name": "Excretion in humans and plants",
+              "skills": [
+                "Describe the structure and function of a nephron",
+                "Describe how plants get rid of wastes"
+              ],
+              "prerequisites": [
+                "Transportation in humans and plants"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Control and Coordination",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Nervous system and reflex action",
+              "skills": [
+                "Describe how a nerve impulse travels along a neuron",
+                "Trace the path of a reflex arc"
+              ],
+              "prerequisites": [
+                "Muscular and nervous tissues"
+              ]
+            },
+            {
+              "name": "The human brain",
+              "skills": [
+                "Identify the main parts of the brain and their functions",
+                "Explain how nervous tissue causes muscles to act"
+              ],
+              "prerequisites": [
+                "Nervous system and reflex action"
+              ]
+            },
+            {
+              "name": "Coordination in plants",
+              "skills": [
+                "Describe tropic movements in plants",
+                "State the functions of plant hormones"
+              ],
+              "prerequisites": []
+            },
+            {
+              "name": "Hormones in animals",
+              "skills": [
+                "Name the major endocrine glands and their hormones",
+                "Explain feedback regulation of hormone secretion"
+              ],
+              "prerequisites": [
+                "Nervous system and reflex action"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "How do Organisms Reproduce?",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Asexual reproduction",
+              "skills": [
+                "Describe fission, budding, fragmentation, regeneration and spore formation",
+                "Describe vegetative propagation in plants"
+              ],
+              "prerequisites": [
+                "Continuity of life and reproduction"
+              ]
+            },
+            {
+              "name": "Sexual reproduction in flowering plants",
+              "skills": [
+                "Identify the parts of a flower and their functions",
+                "Describe pollination, fertilisation and seed formation"
+              ],
+              "prerequisites": [
+                "Asexual reproduction",
+                "Germination of seeds"
+              ]
+            },
+            {
+              "name": "Reproduction in human beings",
+              "skills": [
+                "Describe the male and female reproductive systems",
+                "Describe fertilisation and development of the embryo"
+              ],
+              "prerequisites": [
+                "Physical changes during adolescence"
+              ]
+            },
+            {
+              "name": "Reproductive health",
+              "skills": [
+                "Describe methods of contraception",
+                "Explain how sexually transmitted diseases can be prevented"
+              ],
+              "prerequisites": [
+                "Reproduction in human beings"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Heredity",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Accumulation of variation during reproduction",
+              "skills": [
+                "Explain how variations arise during reproduction",
+                "Explain why variation is important for a species"
+              ],
+              "prerequisites": [
+                "Asexual reproduction"
+              ]
+            },
+            {
+              "name": "Mendel's experiments and inheritance of traits",
+              "skills": [
+                "Explain dominant and recessive traits using a monohybrid cross",
+                "Predict the ratios of a dihybrid cross"
+              ],
+              "prerequisites": [
+                "Accumulation of variation during reproduction"
+              ]
+            },
+            {
+              "name": "Sex determination",
+              "skills": [
+                "Explain how sex is determined in human beings",
+                "Explain how traits are expressed through genes"
+              ],
+              "prerequisites": [
+                "Mendel's experiments and inheritance of traits"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Light - Reflection and Refraction",
+          "est_periods": 16,
+          "topics": [
+            {
+              "name": "Reflection by spherical mirrors",
+              "skills": [
+                "Draw ray diagrams for concave and convex mirrors",
+                "Describe the nature, position and size of the image formed"
+              ],
+              "prerequisites": [
+                "Spherical mirrors"
+              ]
+            },
+            {
+              "name": "Mirror formula and magnification",
+              "skills": [
+                "Apply the sign convention for mirrors",
+                "Solve numerical problems using the mirror formula and magnification"
+              ],
+              "prerequisites": [
+                "Reflection by spherical mirrors"
+              ]
+            },
+            {
+              "name": "Refraction of light and refractive index",
+              "skills": [
+                "State the laws of refraction",
+                "Calculate the refractive index of a medium"
+              ],
+              "prerequisites": [
+                "Laws of reflection"
+              ]
+            },
+            {
+              "name": "Refraction by spherical lenses",
+              "skills": [
+                "Draw ray diagrams for convex and concave lenses",
+                "Describe the nature, position and size of the image formed"
+              ],
+              "prerequisites": [
+                "Refraction of light and refractive index",
+                "Lenses"
+              ]
+            },
+            {
+              "name": "Lens formula and power of a lens",
+              "skills": [
+                "Solve numerical problems using the lens formula and magnification",
+                "Calculate the power of a lens"
+              ],
+              "prerequisites": [
+                "Refraction by spherical lenses"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Human Eye and the Colourful World",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "The human eye and power of accommodation",
+              "skills": [
+                "Describe the structure and working of the human eye",
+                "Explain the power of accommodation"
+              ],
+              "prerequisites": [
+                "Refraction by spherical lenses"
+              ]
+            },
+            {
+              "name": "Defects of vision and their correction",
+              "skills": [
+                "Explain myopia, hypermetropia and presbyopia",
+                "Choose the correct lens to correct each defect"
+              ],
+              "prerequisites": [
+                "The human eye and power of accommodation",
+                "Lens formula and power of a lens"
+              ]
+            },
+            {
+              "name": "Refraction through a prism and dispersion",
+              "skills": [
+                "Trace the path of light through a glass prism",
+                "Explain dispersion of white light and the formation of a rainbow"
+              ],
+              "prerequisites": [
+                "Refraction of light and refractive index"
+              ]
+            },
+            {
+              "name": "Atmospheric refraction and scattering of light",
+              "skills": [
+                "Explain the twinkling of stars and the advance sunrise",
+                "Explain the blue colour of the sky and the red colour of the Sun at sunrise"
+              ],
+              "prerequisites": [
+                "Refraction through a prism and dispersion"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Electricity",
+          "est_periods": 16,
+          "topics": [
+            {
+              "name": "Electric current and potential difference",
+              "skills": [
+                "Define electric current and potential difference with their units",
+                "Draw a circuit diagram with an ammeter and a voltmeter"
+              ],
+              "prerequisites": [
+                "Circuit diagrams and symbols"
+              ]
+            },
+            {
+              "name": "Ohm's law and resistance",
+              "skills": [
+                "State Ohm's law and verify it from a V-I graph",
+                "List the factors on which resistance depends and calculate resistivity"
+              ],
+              "prerequisites": [
+                "Electric current and potential difference",
+                "Linear graphs"
+              ]
+            },
+            {
+              "name": "Resistors in series and parallel",
+              "skills": [
+                "Calculate the equivalent resistance of series and parallel combinations",
+                "Find the current and voltage in a simple circuit"
+              ],
+              "prerequisites": [
+                "Ohm's law and resistance"
+              ]
+            },
+            {
+              "name": "Heating effect of current and electric power",
+              "skills": [
+                "Apply Joule's law of heating",
+                "Calculate electric power and energy consumed"
+              ],
+              "prerequisites": [
+                "Resistors in series and parallel",
+                "Heating effect of electric current",
+                "Power"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Magnetic Effects of Electric Current",
+          "est_periods": 12,
+          "topics": [
+            {
+              "name": "Magnetic field and field lines",
+              "skills": [
+                "Draw the magnetic field lines of a bar magnet",
+                "State the properties of magnetic field lines"
+              ],
+              "prerequisites": [
+                "Attraction and repulsion between magnets"
+              ]
+            },
+            {
+              "name": "Magnetic field due to a current-carrying conductor",
+              "skills": [
+                "Describe the field pattern around a straight wire, a circular loop and a solenoid",
+                "Apply the right-hand thumb rule"
+              ],
+              "prerequisites": [
+                "Magnetic field and field lines",
+                "Magnetic effect of electric current"
+              ]
+            },
+            {
+              "name": "Force on a current-carrying conductor",
+              "skills": [
+                "Apply Fleming's left-hand rule",
+                "Explain the factors affecting the force on a conductor in a magnetic field"
+              ],
+              "prerequisites": [
+                "Magnetic field due to a current-carrying conductor"
+              ]
+            },
+            {
+              "name": "Domestic electric circuits",
+              "skills": [
+                "Describe live, neutral and earth wires",
+                "Explain the role of a fuse and earthing and the causes of short-circuiting and overloading"
+              ],
+              "prerequisites": [
+                "Heating effect of current and electric power"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Our Environment",
+          "est_periods": 8,
+          "topics": [
+            {
+              "name": "Ecosystem and its components",
+              "skills": [
+                "Identify the biotic and abiotic components of an ecosystem",
+                "Explain the role of decomposers"
+              ],
+              "prerequisites": [
+                "Ecosystems and their components"
+              ]
+            },
+            {
+              "name": "Food chains, food webs and energy flow",
+              "skills": [
+                "Construct food chains and food webs with trophic levels",
+                "Explain the ten per cent law and biological magnification"
+              ],
+              "prerequisites": [
+                "Ecosystem and its components",
+                "Food chains and food webs"
+              ]
+            },
+            {
+              "name": "Ozone layer and waste management",
+              "skills": [
+                "Explain how the ozone layer is depleted and why it matters",
+                "Distinguish biodegradable from non-biodegradable wastes and suggest ways to manage waste"
+              ],
+              "prerequisites": [
+                "Threats to the Earth and protecting it"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -47,9 +47,9 @@ function paintStroke(ctx: CanvasRenderingContext2D, s: Stroke, w: number, h: num
   if (s.p.length === 1) { ctx.beginPath(); ctx.arc(s.p[0][0] * w, s.p[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return; }
   ctx.beginPath();
   for (const seg of smoothPath(s.p.map((p) => [p[0] * w, p[1] * h] as [number, number]))) {
-    if (seg.k === 'M') ctx.moveTo(seg.x, seg.y);
-    else if (seg.k === 'L') ctx.lineTo(seg.x, seg.y);
-    else ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x, seg.y);
+    if (seg.k === 'Q') ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x, seg.y);
+    else if (seg.k === 'M') ctx.moveTo(seg.x, seg.y);
+    else ctx.lineTo(seg.x, seg.y);
   }
   ctx.stroke();
 }

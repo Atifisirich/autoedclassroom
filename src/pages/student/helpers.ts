@@ -269,3 +269,33 @@ export function dataCounts(data: Record<string, any> | null | undefined): { key:
 
 export function greeting(hour: number): 'morning' | 'afternoon' | 'evening' { return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'; }
 export function firstName(name: string | null | undefined): string { return (name ?? '').trim().split(/\s+/)[0] ?? ''; }
+
+// ───────────── lesson replay (parent view, and students looking back) ─────────────
+type ReplaySeg = { narration: string; translations?: { hi?: string; te?: string } };
+/** Caption text for a step. Hindi / Telugu use the checked translation when the lesson has one; otherwise English, flagged. */
+export function captionFor(seg: ReplaySeg | null | undefined, lang: 'en' | 'hi' | 'te'): { text: string; translated: boolean; englishOnly: boolean } {
+  const en = (seg?.narration ?? '').trim();
+  if (lang === 'en') return { text: en, translated: false, englishOnly: false };
+  const tx = (seg?.translations?.[lang] ?? '').trim();
+  return tx ? { text: tx, translated: true, englishOnly: false } : { text: en, translated: false, englishOnly: en.length > 0 };
+}
+/**
+ * Splits a caption into the part already spoken and the part still to come. `word` is the player's 0-based word
+ * index in the English narration (`total` words). A translated caption has a different word count, so it is
+ * split at the same proportion — a progress cue, not an exact word match.
+ */
+export function splitCaption(text: string, word: number, total?: number): { said: string; tosay: string } {
+  const list = text.trim().split(/\s+/).filter(Boolean);
+  if (!list.length) return { said: '', tosay: '' };
+  const w = Number.isFinite(word) ? word : -1;
+  const n = total != null && total > 0 && total !== list.length ? Math.round(((w + 1) / total) * list.length) : w + 1;
+  const cut = Math.max(0, Math.min(list.length, n));
+  return { said: list.slice(0, cut).join(' '), tosay: list.slice(cut).join(' ') };
+}
+/** Rough length of a silent replay in whole minutes (never less than 1). */
+export function replayMinutes(segments: { narration: string }[], wpm = 400, pace = 1): number {
+  const n = segments.reduce((sum, s) => sum + s.narration.trim().split(/\s+/).filter(Boolean).length, 0);
+  const rate = wpm > 0 && pace > 0 ? wpm * pace : 400;
+  return Math.max(1, Math.round(n / rate));
+}
+export const REPLAY_SPEEDS: { pace: number; label: string }[] = [{ pace: 0.7, label: 'Slow' }, { pace: 1, label: 'Normal' }, { pace: 1.4, label: 'Fast' }];

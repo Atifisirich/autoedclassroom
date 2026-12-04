@@ -1,0 +1,27 @@
+/* Class desk (inside the app shell). Uses the shared design system; only page-specific bits here, prefixed `cd-`. */
+.cd-start { display: flex; flex-direction: column; gap: 14px; border-top: 4px solid var(--navy); }
+.cd-start h2 { margin: 0; }
+.cd-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; margin-left: 4px; }
+.cd-start-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px; }
+@media (max-width: 900px) { .cd-start-grid { grid-template-columns: 1fr; } }
+.cd-select { min-height: 44px; font-size: 16px; }
+.cd-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .cd-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cd-mode { font: inherit; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 68px; color: var(--ink); }
+.cd-mode:hover { border-color: #b9cdfb; } .cd-mode.on { border-color: var(--blue); background: var(--blue-soft); }
+.cd-mode span { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+
+.cd-table-wrap { overflow-x: auto; }
+.cd-row { cursor: pointer; }
+.cd-name { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; text-align: left; } .cd-name:hover { text-decoration: underline; }
+.cd-mastery { display: grid; grid-template-columns: minmax(80px, 140px) auto; gap: 8px; align-items: center; white-space: nowrap; }
+.cd-topic { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #eef0f3; } .cd-topic:last-child { border-bottom: 0; }
+.cd-subject { width: 110px; font-weight: 600; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-num { min-width: 64px; text-align: right; white-space: nowrap; }
+.cd-list { margin: 4px 0 0; padding-left: 20px; } .cd-list li { margin: 2px 0; }
+.cd-toggle { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; font-size: 14px; } .cd-toggle input { width: 20px; height: 20px; flex: none; }
+.cd-marks { width: 84px; }
+.cd-answers { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.cd-answer { border-left: 4px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.cd-answer.ok { border-left-color: var(--green); } .cd-answer.no { border-left-color: var(--red); } .cd-answer.review { border-left-color: var(--amber); }
+.cd-pair { font-size: 16px; margin: 6px 0; }

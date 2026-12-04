@@ -2,7 +2,6 @@
 // pixel sizes). The SVG keeps a frame of the same size so highlight / circle / erase still work.
 import { useEffect, useRef } from 'react';
 import JXG from 'jsxgraph';
-import 'jsxgraph/distrib/jsxgraph.css';
 import { nowMs } from '../anim';
 import { INK } from '../colours';
 import type { BoardElement, DrawableOf } from '../engine';
@@ -43,6 +42,13 @@ export function GeometryOverlay({ el, scale, interactive }: { el: BoardElement<G
       o.text.fontSize = px(26); o.label.fontSize = px(26);
       o.point.size = px(5); o.line.strokeWidth = px(3.5); o.circle.strokeWidth = px(3.5); o.elements.strokeWidth = px(3.5);
       o.elements.fixed = !interactive;
+      // Board look: handwriting labels and the board's ink colours.
+      const hand = "font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 700;";
+      o.text.cssDefaultStyle = hand; o.text.highlightCssDefaultStyle = hand; o.label.cssDefaultStyle = hand; o.label.highlightCssDefaultStyle = hand;
+      o.text.strokeColor = INK.ink; o.label.strokeColor = INK.ink;
+      o.point.fillColor = INK.red; o.point.strokeColor = INK.red; o.point.highlightFillColor = INK.red; o.point.highlightStrokeColor = INK.red;
+      o.line.strokeColor = INK.blue; o.line.highlightStrokeColor = INK.blue; o.circle.strokeColor = INK.green; o.circle.highlightStrokeColor = INK.green;
+      o.polygon.fillColor = INK.orange; o.polygon.highlightFillColor = INK.orange; o.polygon.fillOpacity = 0.14; o.polygon.highlightFillOpacity = 0.2;
       const named = new Map<string, unknown>();
       const b = board;
       const make = (i: number) => {

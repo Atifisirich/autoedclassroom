@@ -3,7 +3,7 @@
 import type { GradeResult, Question, QuestionResult } from '../types.ts';
 import {
   cleanLine, compact, equivalentEquations, equivalentExpr, hasVar, isLiteral, isSolvedForm, linear, near,
-  parseLine, parseNumber, solveLinear, subValues, unitOf, valueOf, variablesOf,
+  parseLine, parseNumber, questionVariables, solveLinear, subValues, termCount, unitOf, valueOf, variablesOf,
   type Equation, type Expr,
 } from './mathsteps.ts';
 
@@ -26,6 +26,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 function isBlank(a: unknown): boolean {
   if (a === null || a === undefined) return true;
   if (typeof a === 'string') return a.trim() === '';
+  if (Array.isArray(a)) return !a.some((x) => !isBlank(x));
   if (typeof a === 'object') { const o = a as any; return isBlank(o.final) && !(Array.isArray(o.steps) && o.steps.some((s: unknown) => !isBlank(s))) && isBlank(o.text); }
   return false;
 }
@@ -180,9 +181,9 @@ function gradeShort(q: Question, answer: unknown): QuestionResult {
 }
 
 // ───────────────────────── long (provisional; teacher verifies) ─────────────────────────
-const STOP = new Set('the a an and or of to in on for with is are was were be by as at it this that from which into their its can has have will than then also such these those not how why what when where who'.split(' '));
+const STOP = new Set('the a an and or of to in on for with is are was were be by as at it this that from which into their its can has have will than then also such these those not how why what when where who but all any one two get got use our you she him her his out own too very'.split(' '));
 const stemLite = (w: string) => w.replace(/(ing|ed|es|s|ly)$/i, '');
-function keywordsOf(text: string): string[] { return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4 && !STOP.has(w)).map(stemLite); }
+function keywordsOf(text: string): string[] { return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && !STOP.has(w)).map(stemLite); }
 function gradeLong(q: Question, answer: unknown): QuestionResult {
   const text = asText(answer);
   const have = new Set(keywordsOf(text).concat(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).map(stemLite)));
@@ -207,7 +208,7 @@ function gradeLong(q: Question, answer: unknown): QuestionResult {
 }
 
 // ───────────────────────── steps (maths working) ─────────────────────────
-interface Unit { line: number; text: string; lit?: string; kind: 'eq' | 'val' | 'expr'; eq?: Equation; expr?: Expr; value: number | null; slip?: boolean; restated?: boolean; answerOnly?: boolean; lits: number[] }
+interface Unit { line: number; text: string; lit?: string; kind: 'eq' | 'val' | 'expr'; eq?: Equation; expr?: Expr; value: number | null; slip?: boolean; contradicted?: boolean; restated?: boolean; answerOnly?: boolean; lits: number[] }
 interface Target { kind: 'eq' | 'val' | 'expr' | 'none'; eq?: Equation; expr?: Expr; value: number | null }
 
 function toTarget(expect: string | undefined, vars: string[]): Target {
@@ -226,7 +227,13 @@ function unitMatches(u: Unit, t: Target): boolean {
   if (t.kind === 'none') return false;
   if (u.kind === 'eq' && t.kind === 'eq') return equivalentEquations(u.eq!, t.eq!);
   if (u.kind === 'expr' && t.kind === 'expr') return equivalentExpr(u.expr!, t.expr!);
-  if (t.kind === 'val' && t.value !== null && u.value !== null && (u.kind === 'val' || u.kind === 'eq')) return near(u.value, t.value, 1e-6);
+  if (t.kind === 'val' && t.value !== null && u.value !== null && (u.kind === 'val' || u.kind === 'eq')) {
+    // "12 + 15 + 18 + 23 = 58": the sum was set up but worked out wrongly — it does not show the expected number 68
+    if (u.contradicted && t.expr && isLiteral(t.expr)) return false;
+    return near(u.value, t.value, 1e-6);
+  }
+  // "180 − 110 = 70" for the expected line "x = 70": the value was found by arithmetic instead of by an equation
+  if (t.kind === 'eq' && t.value !== null && isSolvedForm(t.eq!) && u.kind === 'val' && u.value !== null && !u.contradicted) return near(u.value, t.value, 1e-6);
   return false;
 }
 function questionChunks(q: Question, vars: string[]): string[] {
@@ -252,6 +259,10 @@ function finalMatches(finalText: string, answer: string, vars: string[], simples
       if (aEq && equivalentEquations(sEq, aEq)) return true;
       const sv = vars.length === 1 ? solveLinear(sEq, vars[0]) : null;
       if (sv !== null && aVal !== null && numbersMatch(finalText, sv, aVal)) return true;
+    } else if (hasVar(pf.parts[pf.parts.length - 1])) {
+      // an expression answer ("5x + 4"): same expression, and written at least as simply as the key
+      const se = pf.parts[pf.parts.length - 1], ae = pa.parts[pa.parts.length - 1];
+      if (!aEq && hasVar(ae) && equivalentExpr(se, ae) && termCount(se) <= termCount(ae)) return true;
     } else {
       const sv = valueOf(pf.parts[pf.parts.length - 1]);
       if (sv !== null && aVal !== null && numbersMatch(finalText, sv, aVal)) return true;
@@ -336,7 +347,7 @@ function gradeSteps(q: Question, answer: unknown): QuestionResult {
   const ans = toStepsAnswer(answer);
   const rubric = q.rubric ?? [];
   const answerKey = q.answer ?? rubric[rubric.length - 1]?.expect ?? '';
-  const vars = [...new Set(rubric.flatMap((r) => (r.expect ? variablesOf(r.expect) : [])).concat(variablesOf(answerKey)))];
+  const vars = [...new Set(rubric.flatMap((r) => (r.expect ? variablesOf(r.expect) : [])).concat(variablesOf(answerKey), questionVariables(q.text)))];
   const simplest = /simplest form|lowest terms/i.test(q.text);
   const finalOk = !!ans.final && !!answerKey && finalMatches(ans.final, answerKey, vars, simplest);
   const unitMissing = finalOk && answerKey.split('|').some((a) => unitOf(a)) && !unitOf(ans.final);
@@ -381,6 +392,9 @@ function gradeSteps(q: Question, answer: unknown): QuestionResult {
       });
     }
   });
+
+  // an expression whose own stated result (the next part of the same line) is wrong
+  for (let i = 0; i + 1 < units.length; i++) if (units[i + 1].line === units[i].line && units[i + 1].slip && units[i].kind === 'val') units[i].contradicted = true;
 
   const pFinal = parseLine(ans.final, vars);
   const finalLit = pFinal ? pFinal.texts[pFinal.texts.length - 1] : '';

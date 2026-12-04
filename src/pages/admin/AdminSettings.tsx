@@ -101,9 +101,12 @@ function CampusSettings() {
             </select>{p.help && <span className="small muted" style={{ fontWeight: 400 }}>{p.help}</span>}</label>))}</div>
       </div>
 
-      <div className="card col gap-sm"><h3>How the AI teacher looks</h3>
-        <div className="grid c3">
+      <div className="card col gap-sm"><h3>How the AI teacher looks and sounds</h3>
+        <div className="grid c2">
           <label className="field">Name<input className="input" value={form.avatar?.name ?? ''} onChange={(e) => set({ avatar: { ...form.avatar, name: e.target.value } })} placeholder="e.g. Asha Ma’am" /></label>
+          <label className="field">Voice<select className="input" value={form.avatar?.voice ?? ''} onChange={(e) => set({ avatar: { ...form.avatar, voice: e.target.value } })}>
+            <option value="">Device default</option><option value="female">Woman’s voice</option><option value="male">Man’s voice</option>
+            {form.avatar?.voice && !['female', 'male'].includes(form.avatar.voice) && <option value={form.avatar.voice}>{form.avatar.voice}</option>}</select></label>
           <label className="field">Skin tone<input className="input" type="color" style={{ height: 40, padding: 4 }} value={/^#[0-9a-f]{6}$/i.test(form.avatar?.skin ?? '') ? form.avatar.skin : '#c68642'} onChange={(e) => set({ avatar: { ...form.avatar, skin: e.target.value } })} /></label>
           <label className="field">Accent colour (saree / shirt)<input className="input" type="color" style={{ height: 40, padding: 4 }} value={/^#[0-9a-f]{6}$/i.test(form.avatar?.accent ?? '') ? form.avatar.accent : '#2f6fed'} onChange={(e) => set({ avatar: { ...form.avatar, accent: e.target.value } })} /></label>
         </div>

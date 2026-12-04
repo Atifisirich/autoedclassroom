@@ -3,3 +3,4 @@ dist
 *.log
 .env.local
 test-results
+e2e.tmp.cjs

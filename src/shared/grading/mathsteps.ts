@@ -24,6 +24,8 @@ export function cleanLine(raw: string): string {
   s = s.replace(/[×✕✖·⋅∗]/g, '*').replace(/÷/g, '/').replace(/[−–—﹣－]/g, '-').replace(/＝/g, '=').replace(/[［{[]/g, '(').replace(/[］}\]]/g, ')');
   s = s.replace(/₹|\brs\.?(?=\s*\d)|\binr\b|\brupees?\b/g, ' ');
   s = s.replace(/(\d),(?=\d)/g, '$1');
+  s = s.replace(/(?<![a-z])(?:kmph|mph)\b/g, ' ');
+  s = s.replace(/(?<![a-z])(km|cm|mm|m|kg|g|l|ml|litres?|metres?|meters?|rs|paise)\s*(?:\/|\bper\b)\s*(h|hr|hrs|hour|s|sec|second|min|minute|day|kg|g|l|litre|m|cm|km|unit|piece|dozen)\b/g, ' ');
   s = s.replace(/(\d+(?:\.\d+)?)\s*(?:%|\bper\s?cent\b)/g, '($1/100)');
   s = s.replace(/\bof\b/g, '*');
   s = s.replace(/^\s*(?:step\s*\d+\s*[:.)-]?|ans(?:wer)?\b\s*[:.=-]?|(?:therefore|hence|so|or)\b|∴|⇒|=>|→|->)[\s,]*/g, '');
@@ -31,6 +33,24 @@ export function cleanLine(raw: string): string {
   s = s.replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, '($1+$2/$3)');
   s = s.replace(/(\d)\s*:\s*(?=\d)/g, '$1/');
   s = s.replace(/[\s.,;:!?]+$/g, '').trim();
+  return s;
+}
+
+const NOT_LABEL = new Set('cm mm km kg gm mg ml sq cu rs inr of per cent percent and so or therefore hence then thus ans answer step'.split(' '));
+/**
+ * Drops a wording label in front of the maths: "Cost of 1 pen = 96 ÷ 8 = 12" → "96 ÷ 8 = 12",
+ * "In 1 hour → 150/3 = 50 km" → "150/3 = 50 km", "Profit: 50" → "50". Lines without label words are untouched.
+ */
+export function stripLabel(raw: string): string {
+  let s = String(raw ?? '');
+  const hasLabelWord = (t: string) => (t.toLowerCase().match(/[a-z]{2,}/g) ?? []).some((w) => !NOT_LABEL.has(w));
+  const arrow = /→|⇒|=>|->/g; let m: RegExpExecArray | null; let cut = -1, len = 0;
+  while ((m = arrow.exec(s))) { cut = m.index; len = m[0].length; }
+  if (cut > 0 && s.slice(cut + len).trim() && hasLabelWord(s.slice(0, cut)) && !s.slice(0, cut).includes('=')) s = s.slice(cut + len);
+  const colon = s.indexOf(':');
+  if (colon > 0 && s.slice(colon + 1).trim() && hasLabelWord(s.slice(0, colon)) && !/[\d=]/.test(s.slice(0, colon))) s = s.slice(colon + 1);
+  const eq = s.indexOf('=');
+  if (eq > 0 && s.slice(eq + 1).trim() && hasLabelWord(s.slice(0, eq)) && !/[+\-−×÷*/^(]/.test(s.slice(0, eq))) s = s.slice(eq + 1);
   return s;
 }
 
@@ -121,7 +141,7 @@ function parseTokens(toks: Tok[]): Expr | null {
  * and dropped); `null` = any single letter is a variable. Returns the `=`-separated parts, or null if unreadable.
  */
 export function parseLine(raw: string, vars: Iterable<string> | null = null): ParsedLine | null {
-  const s = cleanLine(raw);
+  const s = cleanLine(stripLabel(raw));
   if (!s) return null;
   const toks = tokenize(s, vars === null ? null : new Set(vars));
   if (!toks || !toks.length) return null;
@@ -139,7 +159,7 @@ export function parseLine(raw: string, vars: Iterable<string> | null = null): Pa
 function show(g: Tok[]): string { return g.map((t) => (t.t === 'num' ? String(t.v) : t.t === 'var' ? t.n : t.o)).join(''); }
 /** Canonical compact text of a line (used to spot a line that only copies the question). */
 export function compact(raw: string, vars: Iterable<string> | null = null): string {
-  const s = cleanLine(raw); const toks = tokenize(s, vars === null ? null : new Set(vars));
+  const s = cleanLine(stripLabel(raw)); const toks = tokenize(s, vars === null ? null : new Set(vars));
   return toks ? toks.map((t) => (t.t === 'num' ? String(t.v) : t.t === 'var' ? t.n : t.o)).join('') : s.replace(/\s+/g, '');
 }
 
@@ -283,4 +303,22 @@ export function unitOf(text: string): string | null {
   if (!m) return null;
   const u = m[1].replace(/\s+/g, '');
   return /^(rs|inr)$/.test(u) ? null : u;
+}
+
+/** Letters used as variables in a question's wording: "3a + 2b when a = 4" → a, b (the article "a" alone is not one). */
+export function questionVariables(text: string): string[] {
+  const s = String(text ?? '').toLowerCase().replace(/[−–]/g, '-'); const out = new Set<string>();
+  let m: RegExpExecArray | null;
+  const afterDigit = /\d([a-z])(?![a-z\d²³])/g; // 3a, 2x
+  while ((m = afterDigit.exec(s))) if (!'mglsh'.includes(m[1])) out.add(m[1]);
+  const beforeEq = /(?<![a-z\d])([a-z])\s*=\s*-?\d/g; // a = 4
+  while ((m = beforeEq.exec(s))) out.add(m[1]);
+  const inExpr = /(?<![a-z])([a-z])\s*[/+*^-]\s*\d|\d\s*[+*-]\s*([a-z])(?![a-z])/g; // x/4, x + 2, 7 - x
+  while ((m = inExpr.exec(s))) out.add(m[1] ?? m[2]);
+  return [...out];
+}
+/** Number of top-level terms in a sum (5x + 4 → 2): used to tell a simplified expression from an unsimplified one. */
+export function termCount(e: Expr): number {
+  if (e.k === 'bin' && (e.op === '+' || e.op === '-')) return termCount(e.a) + termCount(e.b);
+  return 1;
 }

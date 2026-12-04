@@ -93,7 +93,7 @@ function Addons({ org, branch, onChanged }: { org: string; branch: string; onCha
   const roster = useLoad(() => (section ? api.roster(section) : Promise.resolve([])), [section]);
   const [run, busy, error] = useAction();
   const [last, setLast] = useState<string | null>(null);
-  const set = (p: { kind: 'home_tutor' | 'photoreal_avatar'; student?: string; classroom?: string; on: boolean }, what: string) => run(async () => { await api.addonSet({ org, ...p }); setLast(`${what}: switched ${p.on ? 'on' : 'off'}.`); await onChanged(); });
+  const set = (p: { kind: 'home_tutor' | 'photoreal_avatar' | 'olympiad_track'; student?: string; classroom?: string; on: boolean }, what: string) => run(async () => { await api.addonSet({ org, ...p }); setLast(`${what}: switched ${p.on ? 'on' : 'off'}.`); await onChanged(); });
   const OnOff = ({ on, off }: { on: () => void; off: () => void }) => <span className="row gap-sm"><button className="btn sm" disabled={busy} onClick={on}>Switch on</button><button className="btn sm ghost" disabled={busy} onClick={off}>Switch off</button></span>;
   return (
     <div className="card col gap-sm"><h3>Manage add-ons</h3>
@@ -104,9 +104,10 @@ function Addons({ org, branch, onChanged }: { org: string; branch: string; onCha
           {!campus?.photoreal_avatar && <div className="small muted">The photoreal avatar is switched off for this campus in <Link to="/admin">Settings</Link>; switch it on there first.</div>}
           <table className="table"><tbody>{sections.map((s) => <tr key={s.section_id}><td>{s.label}{s.room && <span className="tiny muted"> · room {s.room}</span>}</td><td><OnOff on={() => void set({ kind: 'photoreal_avatar', classroom: s.classroom_id, on: true }, `Photoreal avatar in ${s.label}`)} off={() => void set({ kind: 'photoreal_avatar', classroom: s.classroom_id, on: false }, `Photoreal avatar in ${s.label}`)} /></td></tr>)}</tbody></table>
           {!sections.length && <div className="small muted">No classrooms on this campus.</div>}</div>
-        <div><div className="row between wrap"><span className="bold small">Home Tutor, per student</span>{picker}</div>
+        <div><div className="row between wrap"><span className="bold small">Home Tutor and Olympiad track, per student</span>{picker}</div>
           {!campus?.home_tutor && <div className="small muted">Home Tutor is switched off for this campus in <Link to="/admin">Settings</Link>.</div>}
-          {roster.loading ? <Loading /> : <table className="table"><tbody>{(roster.data ?? []).map((s) => <tr key={s.id}><td>{s.roll_no ? `${s.roll_no}. ` : ''}{s.name}</td><td><OnOff on={() => void set({ kind: 'home_tutor', student: s.id, on: true }, `Home Tutor for ${s.name}`)} off={() => void set({ kind: 'home_tutor', student: s.id, on: false }, `Home Tutor for ${s.name}`)} /></td></tr>)}</tbody></table>}
+          {roster.loading ? <Loading /> : <table className="table"><tbody>{(roster.data ?? []).map((s) => <tr key={s.id}><td>{s.roll_no ? `${s.roll_no}. ` : ''}{s.name}</td><td><span className="tiny muted">Home Tutor</span><OnOff on={() => void set({ kind: 'home_tutor', student: s.id, on: true }, `Home Tutor for ${s.name}`)} off={() => void set({ kind: 'home_tutor', student: s.id, on: false }, `Home Tutor for ${s.name}`)} /></td>
+            <td><span className="tiny muted">Olympiad track</span><OnOff on={() => void set({ kind: 'olympiad_track', student: s.id, on: true }, `Olympiad track for ${s.name}`)} off={() => void set({ kind: 'olympiad_track', student: s.id, on: false }, `Olympiad track for ${s.name}`)} /></td></tr>)}</tbody></table>}
           <div className="tiny muted">Home Tutor also needs the parent’s consent — see <Link to="/admin/consent">Consent records</Link>.</div></div>
       </div>
     </div>);

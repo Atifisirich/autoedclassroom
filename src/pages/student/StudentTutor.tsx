@@ -7,7 +7,7 @@ import type { BoardCommandInput, Citation } from '../../shared/types';
 import { Bar, ErrorNote, Loading, Page, fmtDate, useAction, useLoad } from '../../ui/kit';
 import { MiniBoard, NoStudent, useStudent } from './common';
 import { fitWithin, goalFraction, goalLine } from './helpers';
-import { tr } from './strings';
+import { tr, type Lang } from './strings';
 
 interface Msg { key: string; role: 'student' | 'mentor' | 'agent'; content: string; board?: BoardCommandInput[] | null; citations?: Citation[]; flagged?: boolean; image?: string; socratic?: boolean }
 type Plan = Awaited<ReturnType<typeof api.revisionPlan>>;
@@ -25,7 +25,7 @@ async function downscalePhoto(file: File, max = 1024): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-function AgentBubble({ m, openBoard }: { m: Msg; openBoard: boolean }) {
+function AgentBubble({ m, openBoard, lang }: { m: Msg; openBoard: boolean; lang: Lang }) {
   const [show, setShow] = useState(openBoard);
   const hasBoard = Array.isArray(m.board) && m.board.length > 0;
   return (
@@ -36,7 +36,7 @@ function AgentBubble({ m, openBoard }: { m: Msg; openBoard: boolean }) {
       {m.citations && m.citations.length > 0 && (
         <div className="tutor-cite"><span>From:</span>{m.citations.map((c, i) => <span key={i} className="pill" title={c.quote ?? undefined}>{c.type === 'textbook' ? '📘' : c.type === 'lesson' ? '🧑‍🏫' : '📝'} {c.label}</span>)}</div>
       )}
-      {m.flagged && <div className="banner" style={{ marginTop: 8 }}>🤔 {tr('tutor.flagged')}</div>}
+      {m.flagged && <div className="banner" style={{ marginTop: 8 }}>🤔 {tr('tutor.flagged', lang)}</div>}
     </div>
   );
 }
@@ -127,7 +127,7 @@ export default function StudentTutor() {
               </div>
             ) : msgs.map((m, i) => (m.role === 'student'
               ? <div key={m.key} className="tutor-msg student">{m.content}{m.image && <img src={m.image} alt="Your photo of the problem" />}</div>
-              : <AgentBubble key={m.key} m={m} openBoard={i >= msgs.length - 2} />))}
+              : <AgentBubble key={m.key} m={m} openBoard={i >= msgs.length - 2} lang={L} />))}
             {busy && <div className="tutor-msg agent muted">Thinking…</div>}
             <div ref={endRef} />
           </div>

@@ -111,7 +111,7 @@ export default function BoardKiosk() {
         <div className="bk-setup-head">
           <div>
             <div className="bk-eyebrow">AutoEd Classroom</div>
-            <h1>{section ? `Class ${section.label}` : 'Getting the board ready…'}</h1>
+            <h1>{section ? section.label : 'Getting the board ready…'}</h1>
             {section && <div className="bk-dim">{section.board} · Grade {section.grade}{section.room ? ` · Room ${section.room}` : ''}</div>}
           </div>
           <div className="bk-setup-badges">
@@ -229,7 +229,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   const [more, setMore] = useState(false);
   const [demo, setDemo] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [summary, setSummary] = useState<{ server: Record<string, any> | null; stats: Stats } | null>(null);
+  const [summary, setSummary] = useState<{ server: Record<string, any> | null; stats: Stats; savedElsewhere: boolean } | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [houses, setHouses] = useState<Record<string, number>>({});
   const [drillIdx, setDrillIdx] = useState(-1);
@@ -247,6 +247,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   const detourRef = useRef<{ seg: number; returnTo: number; restorePace: number | null } | null>(null);
   const allowedRef = useRef<number | null>(null);
   const heldRef = useRef(false);
+  const heldStartRef = useRef<number | null>(null);   // a step that was held before it began (co-teach / lab)
   const shownRef = useRef(new Set<number>());
   const accRef = useRef<(number | null)[]>([]);
   const lostAtRef = useRef<number | null>(null);
@@ -299,7 +300,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   const go = (index: number, variant?: Variant) => {
     const p = playerRef.current; if (!p) return;
     if (index < 0 || index >= script.segments.length) return;
-    allowedRef.current = index; setHold(false); setFinished(false);
+    allowedRef.current = index; heldStartRef.current = null; setHold(false); setFinished(false);
     p.goto(index, variant);
     if (!p.state.playing) p.play();
   };
@@ -380,6 +381,10 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
 
     const stepIdx = decision.action === 'continue' ? -1 : precedingStep(script.segments, cur.segIdx);
     if (stepIdx < 0) {
+      if (decision.action === 'revise_prereq') {   // nothing earlier to replay: teach what comes next slowly
+        pace = Math.min(pace, decision.pace ?? 0.8); p.setPace(pace);
+        void logEvent(sid(), 'agent', 'pace.decision', { reason: 'weak_prior_knowledge', action: 'slower', pace });
+      }
       const faster = paceAfterPolls(accRef.current, pace);
       if (faster !== pace) { pace = faster; p.setPace(pace); void logEvent(sid(), 'agent', 'pace.decision', { reason: 'two_strong_checks', action: 'faster', pace }); }
       p.continue();
@@ -511,16 +516,16 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   };
 
   // ── end of class
-  const endClass = async () => {
+  const endClass = async (endedByRemote = false) => {
     if (endedRef.current) return;
     endedRef.current = true;
     setConfirmEnd(false);
     const p = playerRef.current;
     p?.pause(); agentRef.current?.cancel(); sttStopRef.current?.();
     await abortPoll();
-    send({ t: 'status', status: 'ended', session: sid() });
-    const server = await endSession(sid());
-    setSummary({ server: server ?? null, stats: { ...statsRef.current } });
+    if (!endedByRemote) send({ t: 'status', status: 'ended', session: sid() });
+    const server = endedByRemote ? null : await endSession(sid()); // the mentor's phone has already saved it
+    setSummary({ server: server ?? null, stats: { ...statsRef.current }, savedElsewhere: endedByRemote });
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* ignore */ }
   };
 
@@ -534,6 +539,11 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
       case 'play':
         if (rules.drill) { if (!pollRef.current || pollRef.current.closed) nextDrill(); return; }
         if (takeoverRef.current) setTakeover(false);
+        if (heldStartRef.current === cur) {   // the step was held before a word was spoken: it starts now
+          shownRef.current.add(cur); setCaption(''); setCitations([]);
+          void logEvent(sid(), 'agent', 'segment.start', { segment: p.state.segId, kind: script.segments[cur]?.kind, variant: p.state.variant });
+        }
+        heldStartRef.current = null;
         setHold(false); setCalled(null); agentRef.current?.cancel();
         if (allowedRef.current == null) allowedRef.current = cur;
         p.play(); sendStatus('live');
@@ -591,6 +601,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
         break;
       }
       case 'say': void onRemoteSay(msg.text, msg.lang); break;
+      case 'status': if (msg.status === 'ended' && msg.session === sid()) void endClass(true); break; // ended from the mentor's phone
       default: break;
     }
   };
@@ -630,7 +641,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
           }
           if (manual || rules.drill) {                                       // co-teach / lab: nothing moves until the mentor says so
             p.pause(); setTimeout(() => { if (playerRef.current === p && heldRef.current) p.pause(); }, 0);
-            setHold(true);
+            setHold(true); heldStartRef.current = s.seg;
             return;
           }
         }
@@ -813,9 +824,9 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
         <div className="bk-setup-card bk-summary">
           <div className="bk-eyebrow">Class finished</div>
           <h1>{script.title}</h1>
-          <div className="bk-dim">Class {section.label} · {clock(elapsed)} minutes · {rules.label}</div>
+          <div className="bk-dim">{section.label} · {clock(elapsed)} minutes · {rules.label}</div>
           <div className="bk-summary-grid">{items.map(([l, v]) => <div key={l} className="bk-summary-item"><span>{v}</span><small>{l}</small></div>)}</div>
-          {!summary.server && <div className="bk-alert soft">There is no internet right now. This class is saved on the board and will be added to the school record as soon as the connection returns{pending ? ` (${pending} item${pending === 1 ? '' : 's'} waiting)` : ''}.</div>}
+          {!summary.server && !summary.savedElsewhere && <div className="bk-alert soft">There is no internet right now. This class is saved on the board and will be added to the school record as soon as the connection returns{pending ? ` (${pending} item${pending === 1 ? '' : 's'} waiting)` : ''}.</div>}
           {script.recap?.points?.length > 0 && <div className="bk-recap"><b>Today we learnt</b><ul>{script.recap.points.slice(0, 5).map((pt) => <li key={pt}>{pt}</li>)}</ul></div>}
           <div className="bk-row between">
             <Link className="bk-btn big" to="/class">Back to class desk</Link>
@@ -834,6 +845,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   const playing = !!ps?.playing && !held;
   const showSide = !!poll || mode === 'co_teach' || rules.drill;
   const variantNote = ps?.variant === 'alt0' || ps?.variant === 'alt1' ? 'Explaining another way' : ps?.variant === 'hi' ? 'हिन्दी में' : ps?.variant === 'te' ? 'తెలుగులో' : null;
+  const stageTally = poll?.tally ? { counts: poll.tally.counts, total: poll.tally.total, answer: poll.closed ? poll.tally.answer ?? poll.question.answer ?? null : null } : null; // for poll cards drawn on the board
   const houseRows = Object.entries(houses).sort((a, b) => a[0].localeCompare(b[0]));
   const maxHouse = Math.max(1, ...houseRows.map(([, v]) => v));
 
@@ -869,7 +881,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
         )}
         <div className="bk-stage-row">
           <div className={`bk-stage ${takeover ? 'pen' : ''}`}>
-            {player && <BoardStage engine={player.engine} className="bk-board" interactive draw={draw} />}
+            {player && <BoardStage engine={player.engine} className="bk-board" interactive draw={draw} questions={script.questions} pollTally={stageTally} />}
             {held && !takeover && !finished && !poll && !rules.drill && <div className="bk-held">{called ? 'Waiting for the answer' : mode === 'co_teach' ? 'Tap a step on the right, or press Play' : 'Ready for the next step'} · press <b>Play</b> to carry on</div>}
             {finished && <div className="bk-held done">{rules.drill ? 'Practice complete.' : 'Lesson complete.'} Press <b>End class</b> to save today’s summary.</div>}
           </div>
@@ -951,7 +963,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
           <span className={`bk-stat bk-lost ${lostRatio >= threshold ? 'hot' : ''}`}><small>I’m lost</small>
             <span className="bk-meter"><i style={{ width: `${Math.min(1, lostRatio / Math.max(threshold, 0.01)) * 100}%` }} /></span>{lost.count}</span>
           <div className="bk-handq"><small>Hands up</small>
-            {hands.length === 0 ? <span className="bk-dim">none</span> : hands.slice(0, 5).map((h) => <button key={h.student_id} className="bk-hand" onClick={() => void answerHand(h.student_id)} title="Tap when answered">✋ {h.name?.split(' ')[0] ?? 'Student'}</button>)}
+            {hands.length === 0 ? <span className="bk-dim">none</span> : hands.slice(0, 5).map((h) => <button key={h.student_id} className="bk-hand" onClick={() => void answerHand(h.student_id)} title="Tap when answered">✋ {(h.name ?? rosterRef.current.find((r) => r.id === h.student_id)?.name)?.split(' ')[0] ?? 'Student'}</button>)}
             {hands.length > 5 && <span className="bk-dim">+{hands.length - 5}</span>}
           </div>
           <span className={`bk-badge ${online ? (isLocalId(sidRef.current) ? 'warn' : 'ok') : 'warn'}`}>{online ? (pending ? `Saving ${pending}…` : 'Connected') : `Offline · class continues${pending ? ` · ${pending} to send` : ''}`}</span>

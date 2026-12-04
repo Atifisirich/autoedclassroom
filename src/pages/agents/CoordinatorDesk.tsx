@@ -153,7 +153,7 @@ function Runs({ org }: { org: string }) {
         <div key={r.id} className="card">
           <button className="row between wrap dk-click" style={{ width: '100%', background: 'none', border: 0, font: 'inherit', padding: 0, textAlign: 'left' }} aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
             <span><b>{agentLabel(r.agent)}</b> <span className="small muted">· started {fmtDate(r.started_at)} {fmtTime(r.started_at)} · {r.trigger === 'manual' ? 'run by a person' : humanKey(r.trigger)} · {arr(r.steps).length} steps</span></span>
-            <span className={`pill ${r.status === 'done' || r.status === 'ok' || r.status === 'success' ? 'green' : r.status === 'running' ? 'blue' : 'red'}`}>{humanKey(r.status)}</span>
+            <span className={`pill ${['done', 'ok', 'success', 'succeeded', 'completed'].includes(r.status) ? 'green' : r.status === 'running' ? 'blue' : 'red'}`}>{humanKey(r.status)}</span>
           </button>
           {r.error && <div className="banner err" style={{ marginTop: 8 }}>{r.error}</div>}
           {open === r.id && (<div style={{ marginTop: 10 }}>
