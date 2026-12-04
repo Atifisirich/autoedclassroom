@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Home from './pages/Home';
 
 // Classroom (board kiosk + mentor phone)
+const EnoteApp = lazy(() => import('./enote/EnoteApp'));
 const BoardKiosk = lazy(() => import('./pages/classroom/BoardKiosk'));
 const MentorRemote = lazy(() => import('./pages/classroom/MentorRemote'));
 const BoardDemos = lazy(() => import('./pages/classroom/BoardDemos'));
@@ -49,6 +50,7 @@ export function App() {
         {/* full-screen surfaces (no shell) */}
         <Route path="/board/:classroomId" element={<BoardKiosk />} />
         <Route path="/mentor/:classroomId" element={<MentorRemote />} />
+        <Route path="/enote" element={<EnoteApp />} />
         <Route path="/student/live" element={<StudentLive />} />
         <Route path="/student/exam/:examId" element={<StudentExam />} />
         <Route element={<Shell />}>

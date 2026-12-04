@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AutoEd Classroom</string>
+    <string name="title_activity_main">AutoEd Classroom</string>
+    <string name="package_name">in.autoed.classroom</string>
+    <string name="custom_url_scheme">in.autoed.classroom</string>
+</resources>

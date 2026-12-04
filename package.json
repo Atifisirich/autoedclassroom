@@ -8,9 +8,16 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cap:build": "npm run build && npx cap sync android",
+    "cap:sync": "npx cap sync android",
+    "cap:add:android": "npx cap add android",
+    "cap:open:android": "npx cap open android",
+    "cap:run:android": "npx cap run android"
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "idb-keyval": "^6.3.0",
     "jsxgraph": "^1.14.3",
@@ -22,6 +29,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
     "@types/katex": "^0.16.8",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

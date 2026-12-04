@@ -7,7 +7,9 @@ import { api, type ClassSession, type PollTally, type RosterStudent, type School
 import { useSession } from '../../lib/session';
 import { joinClass, type LiveChannel, type LiveMsg, type MentorAction } from '../../live/channel';
 import type { BoardCommandInput, Citation, Question, Segment, SpeakHandle } from '../../shared/types';
-import { Avatar, type AvatarGesture } from '../../avatar/Avatar';
+import { type AvatarGesture } from '../../avatar/Avatar';
+import { AvatarStage } from '../../avatar/AvatarStage';
+import CameraPanel from '../../camera/CameraPanel';
 import { getSTT, ttsFor } from '../../speech';
 import { cacheGet, cachePut, cachedLesson, cachedLessons, cacheLessons, isLocalId, syncLessons, useOnline, usePending } from '../../offline/cache';
 import { endSession, flagLesson, logEvent, saveCursor, soft, startSession, syncSession } from '../../offline/classLink';
@@ -186,10 +188,10 @@ function createBus() {
 }
 type Bus = ReturnType<typeof createBus>;
 
-const AvatarPanel = memo(function AvatarPanel({ bus, gesture, speaking, config }: { bus: Bus; gesture: AvatarGesture; speaking: boolean; config: { name: string; skin: string; accent: string } }) {
+const AvatarPanel = memo(function AvatarPanel({ bus, gesture, speaking, config, photoreal, choice }: { bus: Bus; gesture: AvatarGesture; speaking: boolean; config: { name: string; skin: string; accent: string }; photoreal?: boolean; choice?: string | null }) {
   const [mouth, setMouth] = useState(0);
   useEffect(() => bus.on(setMouth), [bus]);
-  return <Avatar mouth={mouth} gesture={gesture} speaking={speaking} config={config} />;
+  return <AvatarStage mouth={mouth} gesture={gesture} speaking={speaking} config={config} photorealAddon={photoreal} providerChoice={choice} />;
 });
 
 function LiveClass(props: { section: SectionInfo; session: ClassSession; row: ScriptRow; mode: SessionMode; resumeSeg: number | null; settings: SchoolSettings | null; mentor: string; onExit: () => void }) {
@@ -852,7 +854,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
   return (
     <div className="bk" style={{ gridTemplateColumns: `${split}% 12px minmax(0, 1fr)` }}>
       <aside className="bk-teacher">
-        <div className="bk-avatar"><AvatarPanel bus={bus} gesture={shownGesture} speaking={speaking} config={avatarConfig} /></div>
+        <div className="bk-avatar"><AvatarPanel bus={bus} gesture={shownGesture} speaking={speaking} config={avatarConfig} photoreal={!!settings?.photoreal_avatar} choice={settings?.providers?.avatar} /></div>
         <div className="bk-teacher-info">
           <div className="bk-teacher-name">{avatarConfig.name || 'AI teacher'}</div>
           <div className="bk-seg-title">{rules.drill ? 'Practice round' : seg?.title ?? script.title}</div>
@@ -953,6 +955,7 @@ function LiveClass(props: { section: SectionInfo; session: ClassSession; row: Sc
         </div>
       </main>
 
+      <CameraPanel sessionId={sid()} sectionId={section.section_id} enrolled={section.n_students} setting={settings?.camera_mode} offline={!online || isLocalId(sid())} />
       <footer className="bk-strip">
         <div className="bk-status">
           <div className="bk-dots" aria-label="Lesson progress">

@@ -1,0 +1,21 @@
+.cam { position: fixed; right: 12px; bottom: 76px; z-index: 40; max-width: 320px; font: 14px/1.35 system-ui, sans-serif; color: #10202f; }
+.cam-open { background: #1d2a38; color: #fff; border: 1px solid #4a5b6d; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.cam-live { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; background: #b3261e; color: #fff; padding: 8px 10px; border-radius: 10px; }
+.cam-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: cam-pulse 1.2s infinite; }
+@keyframes cam-pulse { 50% { opacity: 0.25; } }
+.cam-stop { margin-left: auto; background: #fff; color: #b3261e; font-weight: 700; border: 0; border-radius: 8px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.cam-card, .cam-result { background: #fff; border: 1px solid #c9d3de; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.2); display: grid; gap: 8px; }
+.cam-result { margin-top: 6px; }
+.cam-head { display: flex; justify-content: space-between; }
+.cam-x { border: 0; background: none; cursor: pointer; font-size: 16px; }
+.cam-small { font-size: 12px; opacity: .8; }
+.cam-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.cam-tabs button { border: 1px solid #c9d3de; background: #f4f7fa; border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+.cam-tabs button.on { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+.cam-list { display: grid; gap: 2px; max-height: 160px; overflow: auto; }
+.cam-warn { background: #fff4e0; border: 1px solid #f0c27a; border-radius: 8px; padding: 6px 8px; }
+.cam-start { background: #1b7f4b; color: #fff; border: 0; border-radius: 8px; padding: 10px; font-weight: 700; cursor: pointer; }
+.cam-start:disabled { background: #9aa8b5; cursor: not-allowed; }
+.cam-row { display: flex; gap: 6px; }
+.cam-row input { flex: 1; min-width: 0; }
+.cam-msg { font-size: 12px; background: #eef3f8; border-radius: 8px; padding: 5px 8px; }
