@@ -4,7 +4,7 @@ import { api, type Role, type SchoolSettings } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { Empty, ErrorNote, Loading, Page, Tabs, inr, useAction, useLoad } from '../../ui/kit';
 import { NoAccess, useCampus } from '../staff/common';
-import { CAMERA_MODES, PLANS, ROLE_INFO, grantProblems, rupees } from './lib';
+import { CAMERA_MODES, DAILY_ALERT_LABEL, PLANS, ROLE_INFO, grantProblems, rupees } from './lib';
 
 type Tab = 'campus' | 'roles';
 const LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'Hindi' }, { id: 'te', name: 'Telugu' }];
@@ -82,9 +82,9 @@ function CampusSettings() {
       <div className="card col gap-sm"><h3>AI spending limits</h3>
         <div className="grid c2">
           <label className="field">Monthly AI limit for this campus (₹)<input className="input" type="number" min={0} step={500} value={form.monthly_ai_limit_inr} onChange={(e) => set({ monthly_ai_limit_inr: Math.max(0, Number(e.target.value) || 0) })} /></label>
-          <label className="field">Daily alert per classroom (₹)<input className="input" type="number" min={0} step={10} value={form.daily_ai_alert_inr} onChange={(e) => set({ daily_ai_alert_inr: Math.max(0, Number(e.target.value) || 0) })} /></label>
+          <label className="field">{DAILY_ALERT_LABEL}<input className="input" type="number" min={0} step={10} value={form.daily_ai_alert_inr} onChange={(e) => set({ daily_ai_alert_inr: Math.max(0, Number(e.target.value) || 0) })} /></label>
         </div>
-        <span className="small muted">At the monthly limit ({inr(form.monthly_ai_limit_inr)}), paid AI features pause and classes carry on with the built-in engine and the device voice. The daily alert only warns you. See <Link to="/admin/cost">AI cost and billing</Link>.</span>
+        <span className="small muted">At the monthly limit ({inr(form.monthly_ai_limit_inr)}), paid AI features pause and classes carry on with the built-in engine and the device voice. The daily alert only warns you when the whole campus spends more than that in one day. See <Link to="/admin/cost">AI cost and billing</Link>.</span>
       </div>
 
       <div className="card col gap-sm"><h3>Add-ons</h3>

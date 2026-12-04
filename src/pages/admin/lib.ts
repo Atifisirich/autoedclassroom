@@ -17,15 +17,16 @@ export interface ClassroomCost { classroom_id: string | null; label: string; cos
 export interface ClassroomDayRow extends ClassroomCost { perDay: number; alert: boolean }
 /**
  * Cost per classroom per day. The dashboard gives a month total per classroom, so the daily figure is the
- * average over the days on which AI was used; a classroom is flagged when that average crosses the daily alert.
+ * average over the days on which AI was used. The daily alert is a whole-campus figure (see dayAlerts), so a
+ * classroom is flagged only when the server says it is over its share of the monthly limit.
  */
-export function classroomDaily(rows: ClassroomCost[], days: DayCost[], dailyAlert: number): ClassroomDayRow[] {
+export function classroomDaily(rows: ClassroomCost[], days: DayCost[]): ClassroomDayRow[] {
   const active = Math.max(1, days.filter((d) => d.cost_inr > 0).length);
-  return rows.map((r) => { const perDay = r.cost_inr / active; return { ...r, perDay, alert: r.over_limit || (dailyAlert > 0 && perDay > dailyAlert) }; }).sort((a, b) => b.cost_inr - a.cost_inr);
+  return rows.map((r) => { const perDay = r.cost_inr / active; return { ...r, perDay, alert: !!r.over_limit }; }).sort((a, b) => b.cost_inr - a.cost_inr);
 }
-/** Days that crossed the alert: the server's flag, or (when a per-classroom alert is set) more than alert × classrooms. */
-export function dayAlerts(days: DayCost[], dailyAlert: number, classrooms: number): (DayCost & { crossed: boolean })[] {
-  const line = dailyAlert > 0 ? dailyAlert * Math.max(1, classrooms) : Infinity;
+/** Days that crossed the daily alert. The alert is one figure for the whole campus per day (the same rule the server applies). */
+export function dayAlerts(days: DayCost[], dailyAlert: number): (DayCost & { crossed: boolean })[] {
+  const line = dailyAlert > 0 ? dailyAlert : Infinity;
   return days.map((d) => ({ ...d, crossed: !!d.alert || d.cost_inr > line }));
 }
 /** Share of AI calls answered from the cache (free). */
@@ -37,6 +38,8 @@ export const thisMonth = (now = new Date()) => `${now.getFullYear()}-${String(no
 export const rupees = (paise: number | null | undefined) => (paise == null ? '—' : `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: paise % 100 ? 2 : 0 })}`);
 
 // ───────────── plans & billing
+/** One wording for the daily alert everywhere. */
+export const DAILY_ALERT_LABEL = 'Daily alert for the whole campus (₹ per day)';
 export const PLANS = [
   { id: 'co_teacher' as const, name: 'Co-Teacher', paise: 14900, blurb: 'The AI teaches alongside the mentor on the classroom board: lessons, quick checks, worksheets.' },
   { id: 'classroom' as const, name: 'Classroom AI', paise: 29900, blurb: 'Everything in Co-Teacher plus student devices, personal skill maps, online exams and the agent desks.' },

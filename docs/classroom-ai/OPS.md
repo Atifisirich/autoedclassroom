@@ -3,7 +3,7 @@
 Written 2026-12-04. Only things actually run are marked as passed. Re-run commands are given for each.
 
 ## 1. Tests and types
-- `npx tsc --noEmit` clean; `npx vitest run`: 27 files, 566 tests pass (includes the new `safety.test.ts`, `i18n.test.ts`, `notes/tidy.test.ts`). No safety, i18n or tidy bugs were found by them.
+- `npx tsc --noEmit` clean; `npx vitest run`: 28 files, 569 tests pass (includes the new `safety.test.ts`, `i18n.test.ts`, `notes/tidy.test.ts`). No safety, i18n or tidy bugs were found by them.
 
 ## 2. ERP gradebook push (`classroom.erp_gradebook_push(p_exam)`)
 Migrations: `classroom_011_erp_push` (function) and `classroom_013_erp_push_hardening` (both applied live).

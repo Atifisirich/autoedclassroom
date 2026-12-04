@@ -22,21 +22,20 @@ describe('AI cost alerts', () => {
     { classroom_id: 'c2', label: '6-B', cost_inr: 330, per_student_inr: 11, over_limit: false },
     { classroom_id: 'c3', label: '7-A', cost_inr: 30, per_student_inr: 1, over_limit: true },
   ];
-  it('per classroom per day = month total over days with AI use; flagged past the daily alert or by the server', () => {
-    const out = classroomDaily(rooms, days, 100);
+  it('per classroom per day = month total over days with AI use; flagged only by the server (over its share of the monthly limit)', () => {
+    const out = classroomDaily(rooms, days);
     expect(out.map((r) => r.label)).toEqual(['6-B', '6-A', '7-A']); // costliest first
     expect(out.map((r) => r.perDay)).toEqual([110, 30, 10]);
-    expect(out.map((r) => r.alert)).toEqual([true, false, true]);
+    expect(out.map((r) => r.alert)).toEqual([false, false, true]);
   });
-  it('no daily alert set → only the server flag counts; no days → no division by zero', () => {
-    expect(classroomDaily(rooms, days, 0).map((r) => r.alert)).toEqual([false, false, true]);
-    expect(classroomDaily(rooms, [], 100).map((r) => r.perDay)).toEqual([330, 90, 30]);
-    expect(classroomDaily([], days, 100)).toEqual([]);
+  it('no days → no division by zero', () => {
+    expect(classroomDaily(rooms, days).map((r) => r.alert)).toEqual([false, false, true]);
+    expect(classroomDaily(rooms, []).map((r) => r.perDay)).toEqual([330, 90, 30]);
+    expect(classroomDaily([], days)).toEqual([]);
   });
-  it('a campus day crosses the line at alert × classrooms, or when the server says so', () => {
-    expect(dayAlerts(days, 100, 2).map((d) => d.crossed)).toEqual([false, false, true, true]);
-    expect(dayAlerts(days, 100, 0).map((d) => d.crossed)).toEqual([false, false, true, true]);
-    expect(dayAlerts(days, 0, 2).map((d) => d.crossed)).toEqual([false, false, false, true]);
+  it('a campus day crosses the alert when its total is above the daily alert, or when the server says so', () => {
+    expect(dayAlerts(days, 100).map((d) => d.crossed)).toEqual([false, false, true, true]);
+    expect(dayAlerts(days, 0).map((d) => d.crossed)).toEqual([false, false, false, true]);
   });
   it('cache share is cached calls over all calls', () => {
     expect(cacheShare([{ calls: 80, cached: 20 }, { calls: 20, cached: 5 }])).toBe(0.25);

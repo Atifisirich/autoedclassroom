@@ -29,8 +29,8 @@ function Cost({ org, branch, month }: { org: string; branch: string; month: stri
   if (loading) return <Loading what="Adding up AI cost" />;
   if (!data) return <><ErrorNote error={error} /><Empty>No cost data for this campus and month.</Empty></>;
   const alert = costAlert(data.total_inr, data.limit_inr);
-  const rooms = classroomDaily(data.by_classroom ?? [], data.by_day ?? [], data.daily_alert_inr);
-  const days = dayAlerts(data.by_day ?? [], data.daily_alert_inr, (data.by_classroom ?? []).filter((c) => c.classroom_id).length);
+  const rooms = classroomDaily(data.by_classroom ?? [], data.by_day ?? []);
+  const days = dayAlerts(data.by_day ?? [], data.daily_alert_inr);
   const cache = cacheShare(data.by_feature ?? []);
   const crossed = days.filter((d) => d.crossed).length;
   return (
@@ -39,23 +39,23 @@ function Cost({ org, branch, month }: { org: string; branch: string; month: stri
         <div className="row between wrap"><div><div className="small muted">Spent this month</div><div style={{ fontSize: 28, fontWeight: 700 }}>{inr(data.total_inr)} <span className="muted" style={{ fontSize: 15, fontWeight: 500 }}>of {data.limit_inr > 0 ? inr(data.limit_inr) : 'no'} limit</span></div></div>
           <span className={`pill ${ALERT_TONE[alert.state] ?? ''}`}>{alert.state === 'over' ? '⛔ ' : alert.state === 'near' ? '⚠ ' : alert.state === 'ok' ? '✓ ' : ''}{alert.label}</span></div>
         {alert.share != null && <div style={{ marginTop: 8 }}><Bar value={alert.share} tone={ALERT_TONE[alert.state]} /></div>}
-        <div className="small muted" style={{ marginTop: 6 }}>Limits are set in <Link to="/admin">Settings</Link>. Daily alert: {inr(data.daily_alert_inr)} per classroom.</div>
+        <div className="small muted" style={{ marginTop: 6 }}>Limits are set in <Link to="/admin">Settings</Link>. Daily alert: {inr(data.daily_alert_inr)} for the whole campus per day.</div>
       </div>
       <div className="grid c3">
-        <Stat label="Days over the daily alert" value={crossed} hint={crossed ? 'See the day-by-day table' : 'None this month'} />
+        <Stat label="Days over the daily alert (campus)" value={crossed} hint={crossed ? 'See the day-by-day table' : 'None this month'} />
         <Stat label="Answered from the cache" value={pct(cache)} hint="Repeated lessons and questions are reused at no cost" />
-        <Stat label="Classrooms over their limit" value={rooms.filter((r) => r.alert).length} />
+        <Stat label="Classrooms over their share of the monthly limit" value={rooms.filter((r) => r.alert).length} />
       </div>
       <div className="card dk-scroll"><h3>Cost per classroom per day</h3>
         {!rooms.length ? <Empty>No AI use recorded this month.</Empty> : (
-          <table className="table"><thead><tr><th>Classroom</th><th>This month</th><th>Average per day of use</th><th>Per student</th><th>Alert</th></tr></thead>
+          <table className="table"><thead><tr><th>Classroom</th><th>This month</th><th>Average per day of use</th><th>Per student</th><th>Monthly limit</th></tr></thead>
             <tbody>{rooms.map((r, i) => <tr key={r.classroom_id ?? i}><td className="bold">{r.label || (r.classroom_id ? 'Classroom' : 'Not tied to a classroom')}</td><td>{inr(r.cost_inr)}</td><td>{rs(r.perDay)}</td><td>{rs(r.per_student_inr ?? 0)}</td>
-              <td>{r.alert ? <span className="pill red">⚠ Over the daily alert</span> : <span className="pill green">✓ Within alert</span>}</td></tr>)}</tbody></table>)}
+              <td>{r.alert ? <span className="pill red">⚠ Over its share of the limit</span> : <span className="pill green">✓ Within its share</span>}</td></tr>)}</tbody></table>)}
         <p className="tiny muted" style={{ margin: '8px 0 0' }}>“Average per day of use” is the classroom’s month total divided by the days on which AI was used on this campus.</p>
       </div>
       <div className="card dk-scroll"><h3>Day by day (whole campus)</h3>
         {!days.length ? <Empty>No days with AI use.</Empty> : (
-          <table className="table"><thead><tr><th>Day</th><th>Cost</th><th>Alert</th></tr></thead>
+          <table className="table"><thead><tr><th>Day</th><th>Cost</th><th>Daily alert</th></tr></thead>
             <tbody>{days.map((d) => <tr key={d.day}><td>{fmtDate(d.day)}</td><td>{rs(d.cost_inr)}</td><td>{d.crossed ? <span className="pill red">⚠ Crossed the daily alert</span> : <span className="small muted">—</span>}</td></tr>)}</tbody></table>)}
       </div>
       <div className="grid c2">
