@@ -1,5 +1,6 @@
 // classroom-api — one edge function, many actions. Body: { action, ...payload }. Errors: { error } with a status.
 // Each action authorises the caller through a user-scoped RPC first, then uses the service client for answer keys and writes.
+import { agentNarrate, narrativeApply, outboxSend, textbookIngest } from './actions/agents.ts';
 import { doubt, tutor } from './actions/doubts.ts';
 import { examSubmit, fixit, gradeSubmission } from './actions/grading.ts';
 import { generateLesson } from './actions/lesson.ts';
@@ -24,6 +25,10 @@ export const ACTIONS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   tutor,
   tidy_note: tidy,
   tts,
+  agent_narrate: agentNarrate,
+  narrative_apply: narrativeApply,
+  outbox_send: outboxSend,
+  textbook_ingest: textbookIngest,
 };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'content-type': 'application/json' } });

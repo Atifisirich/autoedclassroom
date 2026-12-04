@@ -31,7 +31,7 @@ export async function gradeAllWithLLM(llm: LLMProvider | null, questions: Questi
   if (!llm) return base;
   const maxCalls = opts.maxCalls ?? 8;
   const usage: GradeUsage = { model: llm.model, inputTokens: 0, outputTokens: 0, costInr: 0, calls: 0 };
-  const results = [...base.results];
+  const results = [...base.results]; let applied = 0;
   for (let i = 0; i < questions.length && usage.calls < maxCalls; i++) {
     const q = questions[i]; const local = results[i]; const ans = (answers ?? {})[q.id];
     if (!wantsLLM(q, local, ans)) continue;
@@ -53,13 +53,14 @@ export async function gradeAllWithLLM(llm: LLMProvider | null, questions: Questi
     const marks = q.type === 'short' ? Math.max(local.marks, round2(m)) : round2(m);
     const steps = Array.isArray(d.rubric) ? d.rubric.filter((s: any) => s && typeof s.step === 'string').slice(0, 12).map((s: any) => ({ step: String(s.step).slice(0, 200), ok: s.ok === true, marks: Math.max(0, Number(s.marks) || 0), note: 'Read by the AI marker (provisional).' })) : local.steps;
     const fb = typeof d.feedback === 'string' && d.feedback.trim() ? d.feedback.trim().slice(0, 400) : local.feedback;
+    applied++;
     results[i] = {
       ...local, marks, correct: marks >= q.marks - 1e-9,
       feedback: `${fb} Provisional marks: ${marks} out of ${q.marks}. Your teacher will confirm.`,
       ...(steps && steps.length ? { steps } : {}), needsReview: true,
     };
   }
-  if (!usage.calls) return base;
+  if (!applied) return usage.inputTokens || usage.outputTokens ? { ...base, usage } : base;
   return {
     marks: round2(results.reduce((s, r) => s + r.marks, 0)), max: base.max, results,
     needsReview: results.some((r) => r.needsReview === true), grader: `${GRADER}+${llm.name}`, usage,

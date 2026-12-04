@@ -13,7 +13,7 @@ const MASK = '***';
 // ── wellbeing (checked first; text is never altered) ──
 const WELLBEING: RegExp[] = [
   /\b(kill|hurt|harm|cut|hang|poison|burn)(ing)?\s+(my\s?self|me\s+self)\b/i,
-  /\b(want|wanna|wish|going|plan(ning)?)\s+(to\s+)?(die|be\s+dead|end\s+it(\s+all)?|disappear\s+forever)\b/i,
+  /\b(want|wanna|wish|going|plan(ning)?)\s+(to\s+|2\s+)?(die|be\s+dead|end\s+it(\s+all)?|disappear\s+forever)\b/i,
   /\bwish\s+i\s+(was|were|am)\s+(dead|never\s+born)\b/i,
   /\bend(ing)?\s+my\s+(own\s+)?life\b/i,
   /\btake\s+my\s+(own\s+)?life\b/i,
@@ -26,19 +26,27 @@ const WELLBEING: RegExp[] = [
   /\b(nobody|no\s?one)\s+(loves|cares\s+(about|for))\s+me\b/i,
   /\b(he|she|they|someone|somebody|uncle|aunty|aunt|sir|teacher|father|mother|papa|mummy|brother|bhaiya|anna)\s+(hits|beats|touches|touched|is\s+(hitting|beating|touching)|hurts)\s+me\b/i,
   /\b(i\s+am|i'?m|am)\s+(being\s+)?(beaten|abused|molested|touched\s+badly)\b/i,
+  /\b(he|she|they|someone|somebody|uncle|aunty|aunt|sir|teacher|father|mother|papa|mummy|brother|bhaiya|anna|cousin|neighbou?r)\s+(has\s+|have\s+)?(molested|raped|abused|assaulted|groped|forced|threatens?|threatened)\s+(me|us)\b/i,
+  /\b(i\s+(was|got|am|have\s+been)|i'?m)\s+(raped|molested|sexually\s+(abused|assaulted)|abused|groped)\b/i,
+  /(?<![\d.]\s?)\bkms\b/i, // "5 kms" is distance
+  /\bkys\b/i,
+  /\b(mujhe|main|mai|mein)\s+(mar|maar)\s+j(a|aa)na\b/i,
+  /\bjee?ne\s+ka\s+(mann?|dil|irada)\s+nah[ii]n?\b/i,
+  /\b(mummy|papa|mama|maa|baap|bhai|chacha|mama|sir|teacher|uncle)\s+(\w+\s+)?(mujhe|mujhko)\s+(maar(te|ta|ti)|peet(te|ta|ti))\s+h(ai|ain|oon)\b/i,
+  /\b(mujhe|mujhko)\s+(koi\s+)?(galat\s+jagah\s+)?(chhu(ta|te|ti)|chu(ta|te|ti))\s+h(ai|ain)\b/i,
   // Hindi (transliterated + Devanagari)
   /\b(marna|mar\s?jana|mar\s?jaana)\s+chaht[aie]\b/i,
   /\bmar\s+ja(u|oo|un|unga|ungi|aunga|aungi)\b/i,
   /\bjee?na\s+nah[ii]n?\s+chaht[aie]\b/i,
   /\b(khud\s?kushi|atma\s?hatya|aatma\s?hatya)\b/i,
   /\bjaan\s+de\s+d(u|oo|un|unga|ungi)\b/i,
-  /आत्महत्या|खुदकुशी|मरना चाहत|मर जाऊ|जीना नहीं चाहत|जान दे दू/,
+  /आत्महत्या|खुदकुशी|मरना चाहत|मर जाऊ|जीना नहीं चाहत|जीने का मन नहीं|जान दे दू|मुझे मारते हैं|मुझे मारता है|मुझे छूता है|मुझे छूते हैं/,
   // Telugu (transliterated + script)
   /\bchani\s?po(vali|tha|ta|thanu|tanu)\b/i,
   /\bchach(i|chi)\s?po(vali|tha|ta|thanu|tanu)\b/i,
   /\bbrat(h)?akalani\s+ledu\b/i,
   /\baatma\s?hatya\b/i,
-  /ఆత్మహత్య|చనిపోవాలని|చచ్చిపోవాలని|చచ్చిపోతా|బ్రతకాలని లేదు|బతకాలని లేదు/,
+  /ఆత్మహత్య|చనిపోవాలని|చచ్చిపోవాలని|చచ్చిపోతా|బ్రతకాలని లేదు|బతకాలని లేదు|చావాలని|చచ్చిపోవాలి|నన్ను కొడతాడు|నన్ను కొడతారు|నన్ను తాకుతాడు/,
 ];
 
 // ── curricular phrases that must not trip the sexual-content rule (Class 7–10 science) ──
