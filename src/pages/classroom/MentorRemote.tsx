@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, type PollTally, type RosterStudent, type SectionInfo, type SessionMode } from '../../lib/api';
 import { useSession } from '../../lib/session';
-import { joinClass, type LiveChannel, type LiveMsg, type MentorAction } from '../../live/channel';
+import { joinClass, type LiveChannel, type LiveMsg, type MentorAction, type TeacherStateMsg } from '../../live/channel';
+import { dropQuestion, enqueueQuestion, type QueuedQuestion } from '../../live/helpers';
+import { TeacherControls } from './TeacherControls';
 import type { AgentAnswer, BoardCommandInput, LessonScript, Question } from '../../shared/types';
 import { getSTT } from '../../speech/stt';
 import { cacheGet, cachePut, cachedLesson, isLocalId, useOnline } from '../../offline/cache';
@@ -48,6 +50,13 @@ export default function MentorRemote() {
   const [takeover, setTakeover] = useState(false);
   const [called, setCalled] = useState<string | null>(null);
   const [lastSay, setLastSay] = useState<string | null>(null);
+  // Teacher ID mode: known once the board sends `teacher.state`
+  const [teacher, setTeacher] = useState<TeacherStateMsg | null>(null);
+  const [queue, setQueueState] = useState<QueuedQuestion[]>([]);
+  const [qPending, setQPending] = useState<Record<string, 'busy' | 'failed'>>({});
+  const [calledId, setCalledId] = useState<string | undefined>(undefined);
+  const queueRef = useRef<QueuedQuestion[]>([]);
+  const setQueue = (q: QueuedQuestion[]) => { queueRef.current = q; setQueueState(q); };
   const [roster, setRoster] = useState<RosterStudent[]>([]);
   const [pressed, setPressed] = useState<string | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
@@ -130,6 +139,7 @@ export default function MentorRemote() {
     if (endedRef.current) return;
     endedRef.current = true;
     if (endTimer.current) clearTimeout(endTimer.current);
+    setTeacher(null); setQueue([]); setQPending({});
     setEnded(true); setEndStage('closed'); setPoll(null); setTakeover(false); setCalled(null); setHands([]);
     setSess(null);
   };
@@ -210,6 +220,13 @@ export default function MentorRemote() {
       case 'lost': setLost((l) => ({ ...l, count: l.count + 1 })); refreshSoon(); break;
       case 'hand': refreshSoon(); break;
       case 'call': setCalled(msg.name); break;
+      case 'callon': setCalled(msg.first_name); setCalledId(msg.student_id); break;
+      case 'teacher.state': setTeacher(msg.state); break;
+      case 'question.ask': setQueue(enqueueQuestion(queueRef.current, { id: msg.id, text: msg.text, lang: asLang(msg.lang), first_name: msg.first_name, student_id: msg.student_id }, Date.now(), undefined)); break;
+      case 'question.done':
+        setQPending((p) => { const { [msg.id]: _gone, ...rest } = p; return msg.ok === false ? { ...p, [msg.id]: 'failed' } : rest; });
+        if (msg.ok !== false) setQueue(dropQuestion(queueRef.current, msg.id)); else toast('The AI could not answer that one. Please help the child.', 6000);
+        break;
       case 'say': setLastSay(msg.text); break;
       default: break; // `cmd` and other remotes' `ctl` are for the board
     }
@@ -247,6 +264,10 @@ export default function MentorRemote() {
     if (action === 'takeover') { setTakeover(true); setCur((c) => ({ ...c, playing: false })); }
     if (action === 'release') setTakeover(false);
     if (action === 'goto') setStepsOpen(false);
+    if (action === 'answer_question' && value?.id) setQPending((p) => ({ ...p, [value.id]: 'busy' }));
+    if (action === 'dismiss_question' && value?.id) setQueue(dropQuestion(queueRef.current, value.id));
+    if (action === 'praise') { setCalled(null); setCalledId(undefined); }
+    if (action === 'facilitator_script') setTeacher((t) => (t ? { ...t, status: 'stopped' } : t));
   };
   const answerHand = async (studentId: string) => {
     const s = sessRef.current; if (!s) return;
@@ -384,6 +405,7 @@ export default function MentorRemote() {
     <div className="mr"><div className="mr-wrap">
       {head}
 
+      {!teacher && (
       <section className="mr-card mr-now" aria-live="polite">
         <div className="mr-row wrap">
           {seg && <span className="mr-chip">{KIND_LABEL[seg.kind]}</span>}
@@ -398,7 +420,11 @@ export default function MentorRemote() {
         {called && <div className="mr-call">Asked: <b>{called}</b> — press Play when they have answered</div>}
         {takeover && <div className="mr-call pen">The board is yours. Write with the stylus, then give it back.</div>}
       </section>
+      )}
 
+      {teacher ? (
+        <TeacherControls teacher={teacher} questions={queue} pending={qPending} called={called ? { first: called, student_id: calledId } : null} pressed={pressed} ctl={ctl} />
+      ) : (
       <section className="mr-pad" aria-label="Board controls">
         <div className="mr-transport">
           <button className={`mr-key ${on('back')}`} onClick={() => ctl('back')}><span aria-hidden>⏮</span>Back</button>
@@ -420,6 +446,7 @@ export default function MentorRemote() {
           <button className={`mr-key text ${takeover ? 'on' : ''}`} onClick={() => ctl(takeover ? 'release' : 'takeover')}>{takeover ? 'Give board back' : 'Take over board'}</button>
         </div>
       </section>
+      )}
 
       {poll && (
         <section className="mr-card mr-poll">

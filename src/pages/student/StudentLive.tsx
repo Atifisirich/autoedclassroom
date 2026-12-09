@@ -10,6 +10,9 @@ import { InkCanvas, type Stroke } from '../../ink/InkCanvas';
 import { NoStudent, QuestionInput, ReadAloud, useStudent } from './common';
 import { cursorChanged, lostCooldownLeft, sameAnswer, type DraftAnswer } from './helpers';
 import { tr } from './strings';
+import { AskTeacher, CardStrip } from './LivePersonal';
+import { acceptCard, calledMe, expireCards, planQuestion, ptr, questionId, firstNameOf, type CardView } from './personal';
+import './LivePersonal.css';
 import { ZoomPan } from './ZoomPan';
 
 type Phase = 'loading' | 'waiting' | 'live' | 'ended';
@@ -37,6 +40,12 @@ export default function StudentLive() {
   const [error, setError] = useState<string | null>(null);
   const [segsOpen, setSegsOpen] = useState(false);
   const [boardMissing, setBoardMissing] = useState(false);
+  // Teacher ID mode (a class with no fixed lesson): mirrored board, private cards, questions
+  const [cards, setCards] = useState<CardView[]>([]);
+  const [beatCaption, setBeatCaption] = useState('');
+  const [askNotice, setAskNotice] = useState<string | null>(null);
+  const myQuestions = useRef(new Set<string>());
+  const studentRef = useRef<string | null>(null); studentRef.current = studentId ?? null;
 
   const playerRef = useRef<LessonPlayer | null>(null);
   const engineRef = useRef<BoardEngine | null>(null);
@@ -138,6 +147,21 @@ export default function StudentLive() {
           if (!sess || sess.id !== m.session || (m.script ?? '-') !== lessonIdRef.current) { void lookRef.current(); return; }
           liveCursor.current = m.cursor; syncLive();
           break;
+        case 'board.reset': if (!sess || sess.script_id) break; try { engineRef.current?.reset(); } catch { /* ignore */ } break;
+        case 'cmds':
+          if (!engineRef.current || (sess && sess.script_id)) break;
+          for (const c of m.cmds) { try { engineRef.current.apply(c, { instant: true }); } catch { /* the board skipped it too */ } }
+          break;
+        case 'beat.start': setBeatCaption(m.caption); setCards((c) => expireCards(c, Date.now())); break;
+        case 'callon': {
+          if (calledMe(m, studentRef.current, nameRef.current)) say(`${ptr('yourTurn', L)} ${firstNameOf(nameRef.current)}`, true, 12000);
+          else say(`${ptr('asking', L)}: ${m.first_name}`, false, 6000);
+          break;
+        }
+        case 'card.personal': setCards((c) => acceptCard(c, studentRef.current, m)); break;
+        case 'question.done':
+          if (myQuestions.current.delete(m.id)) setAskNotice(m.ok === false ? ptr('skipped', L) : ptr('answered', L));
+          break;
         case 'cmd':
           if (!engineRef.current) return;
           if (viewRef.current != null) { pendingCmds.current.push(m.cmd); return; }
@@ -166,7 +190,9 @@ export default function StudentLive() {
     };
     const ch = joinClass(sectionId, onMsg);
     chRef.current = ch;
-    return () => { ch.close(); chRef.current = null; };
+    // a tablet that joins late asks the board to send everything drawn so far (the board answers once for everyone)
+    const syncT = window.setTimeout(() => { if (sessionRef.current && !sessionRef.current.script_id) ch.send({ t: 'sync' }); }, 800);
+    return () => { window.clearTimeout(syncT); ch.close(); chRef.current = null; };
   }, [sectionId, syncLive, say, L]);
 
   useEffect(() => () => { teardown(); window.clearTimeout(toastTimer.current); }, [teardown]);
@@ -209,6 +235,20 @@ export default function StudentLive() {
     chRef.current?.send({ t: 'lost' });
     void api.lostSignal(session.id, script?.segments[liveSeg]?.id).catch(() => undefined);
     say(tr('live.lost.sent', L), false, 4000);
+  };
+  const teacherMode = !!session && !session.script_id;
+  useEffect(() => { if (teacherMode) chRef.current?.send({ t: 'sync' }); }, [teacherMode, session?.id]);
+  useEffect(() => { if (!askNotice) return; const id = window.setTimeout(() => setAskNotice(null), 8000); return () => window.clearTimeout(id); }, [askNotice]);
+  /** Returns an error text to keep the box open, or null when handled. */
+  const askTeacher = (raw: string): string | null => {
+    const plan = planQuestion(raw);
+    if (plan.action === 'empty') return 'empty';
+    if (plan.action === 'held') { setAskNotice(plan.reply); return null; }       // never put it on the class channel
+    const id = questionId(studentId);
+    myQuestions.current.add(id);
+    chRef.current?.send({ t: 'question.ask', id, text: plan.text, lang: L, student_id: studentId ?? undefined, first_name: firstNameOf(s.name) || undefined });
+    setAskNotice(ptr('sent', L));
+    return null;
   };
   const toggleHand = () => {
     if (!session) return;
@@ -284,6 +324,8 @@ export default function StudentLive() {
           </div>
         </ZoomPan>
         {viewSeg != null && <button className="btn primary stu-big live-chip" onClick={backToLive}>● {tr('live.back', L)}</button>}
+        {teacherMode && beatCaption && <div className="lp-caption" aria-live="polite">{beatCaption}</div>}
+        {teacherMode && <CardStrip cards={cards} lang={L} onChange={setCards} />}
         {toast && <div className={`live-toast ${toast.me ? 'me' : ''}`} role="status">{toast.text}</div>}
 
         {poll && q && !pollHidden && (
@@ -326,6 +368,7 @@ export default function StudentLive() {
           🤔 {cooldown > 0 ? `${tr('live.lost.sent', L)} (${cooldown}s)` : tr('live.lost', L)}
         </button>
         <button className={`btn live-hand ${handUp ? 'up' : ''}`} onClick={toggleHand} aria-pressed={handUp}>✋ {handUp ? tr('live.hand.up', L) : tr('live.hand', L)}</button>
+        {teacherMode && <AskTeacher lang={L} onAsk={askTeacher} notice={askNotice} />}
         {poll && pollHidden && <button className="btn primary live-hand" onClick={() => setPollHidden(false)}>❓ Back to the question</button>}
         <div className="live-note" id="live-lost-note">🔒 {tr('live.lost.hint', L)}</div>
       </div>

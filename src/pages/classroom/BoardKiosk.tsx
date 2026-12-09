@@ -17,6 +17,11 @@ import {
   DEFAULT_LOST_THRESHOLD, KIND_LABEL, LANG_LABEL, MODES, MODE_HELP, MODE_ORDER, clock, decidePace, drillQuestions, findHarder, housePoints, isSessionMode,
   lostDecision, mentorName, nextAllowed, paceAfterPolls, paceLabel, pollKindFor, pollSeconds, precedingStep, prevAllowed, type PaceDecision, type PollKind,
 } from './teaching';
+import { downloadPack, listPacks, blueprintForPeriod, type PackMeta } from '../../offline/pack';
+import { teacherApi, type BlueprintListRow } from '../../live/deps';
+import { warmVendorAudio } from '../../speech';
+import type { Blueprint, TeacherPersona } from '../../shared/teaching/types';
+import TeacherLive from './TeacherLive';
 import './BoardKiosk.css';
 
 type Lang = 'en' | 'hi' | 'te';
@@ -40,6 +45,12 @@ export default function BoardKiosk() {
   const [mode, setMode] = useState<SessionMode>(isSessionMode(query.get('mode')) ? (query.get('mode') as SessionMode) : 'full_teach');
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<{ session: ClassSession; row: ScriptRow; mode: SessionMode; resumeSeg: number | null } | null>(null);
+  // Teacher ID mode: the AI teacher plays a Blueprint beat by beat. Script mode (above) is used when no blueprint is chosen.
+  const [blueprintId, setBlueprintId] = useState<string | null>(query.get('blueprint'));
+  const [bpList, setBpList] = useState<BlueprintListRow[]>([]);
+  const [packs, setPacks] = useState<PackMeta[]>([]);
+  const [packProgress, setPackProgress] = useState<string | null>(null);
+  const [tLive, setTLive] = useState<{ session: ClassSession; blueprint: Blueprint; blueprintId: string; fromPack: boolean; persona: TeacherPersona } | null>(null);
 
   // 1. which class is this board for? (remembered on the device for days without internet)
   useEffect(() => {
@@ -75,6 +86,49 @@ export default function BoardKiosk() {
     return () => { alive = false; };
   }, [section, online]);
 
+  // 3. Teacher ID: the blueprint for this timetable slot, the list to choose from, and what is saved for offline days
+  useEffect(() => {
+    if (!section) return;
+    let alive = true;
+    (async () => {
+      const t = teacherApi();
+      setPacks(await listPacks().catch(() => []));
+      if (!online) return;
+      const slot = await soft(async () => t.timetableNow?.(section.section_id) ?? null);
+      if (alive && slot?.blueprint_id) setBlueprintId((cur) => cur ?? slot.blueprint_id ?? null);
+      const list = await soft(async () => t.blueprintList?.({ grade: section.grade }) ?? []);
+      if (alive && list) setBpList(list);
+    })();
+    return () => { alive = false; };
+  }, [section, online]);
+
+  const downloadForOffline = async () => {
+    if (!blueprintId) return;
+    setBusy(true); setError(null);
+    try {
+      const warm = settings?.org_id && settings.providers?.tts !== 'browser' ? (text: string, l: string) => warmVendorAudio(text, l, settings.org_id) : undefined;
+      const meta = await downloadPack({ blueprintId, get: (id) => teacherApi().blueprintGet(id), warm, onProgress: (p) => setPackProgress(p.phase === 'done' ? null : `${p.phase === 'audio' ? 'Saving voice' : 'Saving lesson'} ${p.done}/${p.total}`) });
+      setPacks(await listPacks());
+      setPackProgress(null);
+      setError(meta.prebuilt < meta.seeds ? `Saved, but ${meta.seeds - meta.prebuilt} step(s) have no ready-made backup. They need internet.` : null);
+    } catch (e: any) { setPackProgress(null); setError(String(e?.message ?? e)); }
+    finally { setBusy(false); }
+  };
+  const beginTeacher = async (resume: ClassSession | null) => {
+    if (!section || !grant || !blueprintId) return;
+    setBusy(true); setError(null);
+    try {
+      const { blueprint, fromPack } = await blueprintForPeriod(blueprintId, (id) => teacherApi().blueprintGet(id), navigator.onLine !== false);
+      const slot = navigator.onLine !== false ? await soft(async () => teacherApi().timetableNow?.(section.section_id) ?? null) : null;
+      const persona: TeacherPersona = slot?.persona ?? { name: settings?.avatar?.name ? `${settings.avatar.name} Ma'am` : "Meera Ma'am", voice: settings?.avatar?.voice || undefined, languages: ['en', 'hi', 'te'], style: 'warm', paceWpm: 130, honorific: "Ma'am" };
+      const session = resume ?? await startSession({ classroomId, sectionId: section.section_id, orgId, branchId: section.branch_id, scriptId: null, mode, lang: 'en', mentorUserId: me?.user_id ?? '', subject: blueprint.subject });
+      try { await document.documentElement.requestFullscreen?.(); } catch { /* the mentor can use the full-screen button */ }
+      setTLive({ session, blueprint, blueprintId, fromPack, persona });
+    } catch (e: any) {
+      setError(navigator.onLine === false ? 'This lesson is not saved on the board yet and there is no internet. Download it while connected.' : String(e?.message ?? e));
+    } finally { setBusy(false); }
+  };
+
   const loadRow = async (id: string): Promise<ScriptRow> => {
     let row = await cachedLesson(id);
     if (!row) { row = await api.script(id); if (section && row.status === 'checked') await cacheLessons(section.section_id, [row]); }
@@ -100,13 +154,17 @@ export default function BoardKiosk() {
     setBusy(true); await endSession(active.id); setActive(null); setBusy(false);
   };
 
+  if (tLive && section) {
+    return <TeacherLive key={tLive.session.id} section={section} session={tLive.session} blueprint={tLive.blueprint} blueprintId={tLive.blueprintId} fromPack={tLive.fromPack}
+      settings={settings} persona={tLive.persona} mentor={mentorName(me?.email)} onExit={() => { setTLive(null); setActive(null); }} />;
+  }
   if (live && section) {
     return <LiveClass key={live.session.id} section={section} session={live.session} row={live.row} mode={live.mode} resumeSeg={live.resumeSeg}
       settings={settings} mentor={mentorName(me?.email)} onExit={() => { setLive(null); setActive(null); }} />;
   }
 
   const chosen = lessons?.find((l) => l.id === scriptId) ?? null;
-  const activeTitle = active ? lessons?.find((l) => l.id === active.script_id)?.title ?? 'a lesson' : '';
+  const activeTitle = active ? (!active.script_id ? 'Teacher ID class' : (lessons?.find((l) => l.id === active.script_id)?.title ?? 'a lesson')) : '';
   return (
     <div className="bk-setup">
       <div className="bk-setup-card">
@@ -127,7 +185,7 @@ export default function BoardKiosk() {
           <div className="bk-resume">
             <div><b>A class is already running</b><div className="bk-dim">{activeTitle} · started {new Date(active.started_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div></div>
             <div className="bk-row">
-              <button className="bk-btn primary big" disabled={busy || !active.script_id} onClick={() => void begin(active)}>Carry on from where we stopped</button>
+              <button className="bk-btn primary big" disabled={busy || (!active.script_id && !blueprintId)} onClick={() => void (active.script_id ? begin(active) : beginTeacher(active))}>Carry on from where we stopped</button>
               <button className="bk-btn big" disabled={busy} onClick={() => void endOld()}>End it and start a new class</button>
             </div>
           </div>
@@ -150,6 +208,22 @@ export default function BoardKiosk() {
               </div>
             )}
             {scriptId && lessons && !chosen && <div className="bk-dim">Lesson chosen from the class desk. It will be loaded when you start.</div>}
+            {(blueprintId || bpList.length > 0 || packs.length > 0) && (
+              <div className="bk-teacher-id">
+                <h2>Teacher ID: let the AI teacher run the lesson</h2>
+                <div className="bk-dim">The AI teacher plans each step from how the class is doing. Leave it off to play a fixed lesson.</div>
+                <div className="bk-row wrap">
+                  <select className="bk-input" aria-label="Teacher ID lesson plan" value={blueprintId ?? ''} onChange={(e) => setBlueprintId(e.target.value || null)}>
+                    <option value="">No: use a fixed lesson</option>
+                    {[...bpList, ...packs.filter((p) => !bpList.some((b) => b.id === p.blueprintId)).map((p) => ({ id: p.blueprintId, title: p.topic } as BlueprintListRow))]
+                      .concat(blueprintId && !bpList.some((b) => b.id === blueprintId) && !packs.some((p) => p.blueprintId === blueprintId) ? [{ id: blueprintId, title: 'Chosen lesson plan' } as BlueprintListRow] : [])
+                      .map((b) => <option key={b.id} value={b.id}>{b.title ?? b.topic ?? b.id}{packs.some((p) => p.blueprintId === b.id) ? ' · saved offline' : ''}</option>)}
+                  </select>
+                  {blueprintId && online && <button className="bk-btn" disabled={busy} onClick={() => void downloadForOffline()}>{packProgress ?? (packs.some((p) => p.blueprintId === blueprintId) ? 'Refresh offline copy' : 'Save for offline')}</button>}
+                  {blueprintId && <button className="bk-btn primary big" disabled={busy} onClick={() => void beginTeacher(null)}>{busy ? 'Starting…' : 'Start with Teacher ID'}</button>}
+                </div>
+              </div>
+            )}
             <h2>2. How will we use the AI teacher today?</h2>
             <div className="bk-modes">
               {MODE_ORDER.map((m) => (

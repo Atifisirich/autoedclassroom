@@ -158,3 +158,36 @@ What to do: stay calm, keep teaching, use the hand-count buttons, and tell the c
 | Students cannot join | Check they are signed in with their own login and the class is running; ask the principal if the student role is missing |
 | The AI said something wrong | Pause, correct it yourself, press Flag a wrong AI statement |
 | Tablets not showing the lesson | Ask the children to reload; the tablets rebuild the lesson from the board's position |
+
+## Teacher ID mode (the AI teacher plans each step)
+
+In **Teacher ID mode** the AI teacher (for example "Meera Ma'am") does not read a fixed script. It teaches one step at a time from a checked
+lesson plan and changes the next step according to how the class answered. You still run the room.
+
+**Starting.** On the board's setup screen, choose a lesson plan under *Teacher ID* (it is pre-selected if the timetable has one) and press
+**Start with Teacher ID**. Press **Save for offline** the day before: the lesson then carries on even if the internet drops. Leaving Teacher ID
+off plays a fixed lesson exactly as before.
+
+**What the children see.** The teacher's name tag and pen, "…is thinking" while she prepares the next step, a ring that counts the think time,
+and a child's first name in the corner when she asks one child. Tablets show the same board, a private card for that child only
+(easier try, challenge, hint, praise) and an **Ask my teacher** box.
+
+**Your phone remote** (big buttons, one tap each):
+
+| Button | What it does |
+| --- | --- |
+| Pause / Resume | stops or continues, also in the middle of a step |
+| Repeat beat | says the last step again |
+| Slower / Faster | changes the speaking pace from the next sentence |
+| Explain another way | the teacher explains the same idea differently |
+| Skip to recap | jumps to the end-of-lesson recap |
+| Quiet please | shows a big "Quiet please" banner on the board |
+| Cold call | asks one child by first name; then tap **Praise** to show a "Well done" with their first name |
+| Take a question | a child's question from the tablet appears in the list. Tap **Take this question** and the AI teacher answers and draws it on the board. **Skip** to dismiss |
+| Stop & show facilitator script | emergency stop. The AI goes quiet and the board shows what you can teach yourself: goals, worked examples with answers, mistakes to watch for, recap |
+
+**Safety.** A question that mentions hurting oneself, or contains unsafe words, is **never given to the AI**. It appears in your list marked
+"needs you". Talk to the child yourself and follow your school's safeguarding steps.
+
+**If the AI is slow or wrong.** If the next step takes more than 6 seconds the board uses the lesson plan's ready-made step, and failing that a
+short "let us think" step, so the class is never left waiting. If it is wrong, Pause, then *Flag a mistake by the AI*.

@@ -112,3 +112,35 @@ edited when a vendor changes prices; an unknown model costs 0 in the ledger, so 
 - The lesson format (`LessonScript` v1) and the board commands are a contract shared by the app, the tests and the edge function. A
   change there must be made in `src/shared/types.ts` and everything that reads it.
 - Migrations are additive. Do not edit one that has been applied; add a new one.
+
+## Teacher ID live runtime (beat by beat)
+
+Files: `src/live/beatRunner.ts` (pure TS, no React), `src/live/deps.ts` (the only place that touches the layout engine and teacher-brain API),
+`src/live/mirror.ts`, `src/live/ctl.ts`, `src/live/helpers.ts`, `src/offline/pack.ts`, `src/pages/classroom/TeacherLive.tsx` (board),
+`TeacherControls.tsx` (phone), `src/pages/student/LivePersonal.tsx` + `personal.ts` (tablet).
+
+- **BeatRunner** plays a Blueprint one *beat* at a time on `LessonPlayer`/`BoardEngine` (`beatToSegment` from the layout engine).
+  It prefetches the next 2 beats (`api.nextBeat`), gives each fetch a 6 s budget, and falls back **AI beat -> seed's pre-built beat ->
+  safe "let us think" template**. It keeps history, `seedIndex`, `lastCheck`, `lostCount` and applies `seedAdvance` (remediation rewinds,
+  at most 3 in a row). Pause/resume/repeat/slower/another way/language switch work between and inside beats. Student questions go through
+  `api.answerAndDraw` and play as an `answer` beat at the next beat boundary.
+- **Offline pack** (`pack.ts`): Blueprint + every seed's pre-built beat + TTS audio per beat in IndexedDB. Offline, the runner uses seed beats and the cached audio.
+- **Voice**: Sarvam when `providers.tts==='sarvam'` or the org key answers (`autoTTS`), else the browser voice (en-IN/hi-IN/te-IN first,
+  rate 0.9). TTS failure never blocks the lesson (a word-clock fallback paces the beat).
+- **Student mirror**: tablets in a Teacher ID class have no lesson script, so the board forwards what it draws.
+
+### Live channel messages added for Teacher ID
+
+| Message | From -> to | Shape |
+| --- | --- | --- |
+| `beat.start` | board -> all | `{id, move, caption, index?}` |
+| `card.personal` | board -> one student | `{to: student_id, card: {kind: 'easier'\|'extension'\|'hint'\|'praise', text}}` (tablets keep only their own) |
+| `question.ask` | student -> class | `{id, text, lang, student_id?, first_name?}` |
+| `question.done` | board -> all | `{id, ok?}` |
+| `callon` | board -> all | `{first_name, student_id?}` (legacy `call {name}` is still sent) |
+| `teacher.state` | board -> remotes | `{status, beatIndex, seedIndex, seedTotal, move, pace, lang, offline, quiet, persona, caption, cost_inr, fallbacks}` |
+| `board.reset`, `cmds`, `sync` | mirror | reset the tablet board; instant batch of commands; late joiner asks for a full resync |
+| `ctl` (new actions) | remote -> board | `slower`, `faster`, `another_way`, `recap`, `quiet`, `facilitator_script`, `answer_question`, `dismiss_question`, `praise` |
+
+Known limits: `card.personal` is filtered on the tablet (it is visible on the shared channel); mid-narration think-time holds are not applied,
+only the pause after a beat.
