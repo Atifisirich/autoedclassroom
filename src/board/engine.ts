@@ -3,7 +3,7 @@
 import { BoardCommandSchema, type BoardCommand, type BoardCommandInput } from '../shared/types';
 
 export type BoardColour = 'ink' | 'blue' | 'red' | 'green' | 'orange' | 'purple' | 'grey';
-type NonDrawable = 'page.new' | 'page.goto' | 'highlight' | 'circle' | 'underline' | 'zoom' | 'erase' | 'clear';
+type NonDrawable = 'page.new' | 'page.goto' | 'highlight' | 'circle' | 'underline' | 'zoom' | 'erase' | 'clear' | 'pointer.move';
 /** Commands that put something on the page. */
 export type DrawableCommand = Exclude<BoardCommand, { type: NonDrawable }>;
 export type DrawableOf<T extends DrawableCommand['type']> = Extract<DrawableCommand, { type: T }>;
@@ -19,6 +19,8 @@ export interface BoardElement<C extends DrawableCommand = DrawableCommand> {
   /** Live values of sliders / simulation parameters changed by touch. */
   sliders: Record<string, number>;
 }
+/** The teacher's pen. `bornAt` is the engine clock time of the move (0 = replayed instantly: not shown). */
+export interface PointerState { target?: string; at?: [number, number]; bornAt: number }
 export interface BoardPage { title?: string; elements: BoardElement[] }
 export type ZoomRegion = [x: number, y: number, w: number, h: number];
 export interface BoardState {
@@ -28,15 +30,17 @@ export interface BoardState {
   zoom: ZoomRegion | null;
   /** Clock time of the last zoom change (0 = jump, no animation). */
   zoomAt: number;
+  /** The teacher's pen (null = put away). */
+  pointer: PointerState | null;
   /** Increases by one on every change. */
   rev: number;
 }
 export interface BoardEngineOptions { now?: () => number }
 
 const isDrawable = (c: BoardCommand): c is DrawableCommand =>
-  !(['page.new', 'page.goto', 'highlight', 'circle', 'underline', 'zoom', 'erase', 'clear'] as string[]).includes(c.type);
+  !(['page.new', 'page.goto', 'highlight', 'circle', 'underline', 'zoom', 'erase', 'clear', 'pointer.move'] as string[]).includes(c.type);
 const defaultNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const fresh = (): BoardState => ({ pages: [{ elements: [] }], page: 0, zoom: null, zoomAt: 0, rev: 0 });
+const fresh = (): BoardState => ({ pages: [{ elements: [] }], page: 0, zoom: null, zoomAt: 0, pointer: null, rev: 0 });
 
 export class BoardEngine {
   private state: BoardState = fresh();
@@ -53,11 +57,11 @@ export class BoardEngine {
     const s = this.state;
     switch (cmd.type) {
       case 'page.new':
-        this.commit({ ...s, pages: [...s.pages, { title: cmd.title, elements: [] }], page: s.pages.length, zoom: null, zoomAt: 0 });
+        this.commit({ ...s, pages: [...s.pages, { title: cmd.title, elements: [] }], page: s.pages.length, zoom: null, zoomAt: 0, pointer: null });
         return;
       case 'page.goto':
         // Going past the last page shows the last page rather than failing mid-lesson.
-        this.commit({ ...s, page: Math.min(cmd.page, s.pages.length - 1), zoom: null, zoomAt: 0 });
+        this.commit({ ...s, page: Math.min(cmd.page, s.pages.length - 1), zoom: null, zoomAt: 0, pointer: null });
         return;
       case 'highlight': case 'circle': case 'underline': {
         const deco: Decoration = { kind: cmd.type, colour: cmd.colour, bornAt: t };
@@ -67,16 +71,22 @@ export class BoardEngine {
       case 'zoom':
         this.commit({ ...s, zoom: cmd.region, zoomAt: t });
         return;
+      case 'pointer.move': {
+        // Instant (replay) moves leave the pen where the lesson left it, but unseen (bornAt 0).
+        const pointer: PointerState | null = cmd.hide || (!cmd.target && !cmd.at) ? null : { ...(cmd.target ? { target: cmd.target } : {}), ...(cmd.at ? { at: cmd.at } : {}), bornAt: t };
+        this.commit({ ...s, pointer });
+        return;
+      }
       case 'erase':
         this.commit({ ...s, pages: s.pages.map((p) => (p.elements.some((e) => e.id === cmd.target) ? { ...p, elements: p.elements.filter((e) => e.id !== cmd.target) } : p)) });
         return;
       case 'clear':
-        this.commit({ ...s, pages: s.pages.map((p, i) => (i === s.page ? { ...p, elements: [] } : p)), zoom: null, zoomAt: 0 });
+        this.commit({ ...s, pages: s.pages.map((p, i) => (i === s.page ? { ...p, elements: [] } : p)), zoom: null, zoomAt: 0, pointer: null });
         return;
       case 'recap.build': {
         const points = cmd.points && cmd.points.length ? cmd.points : this.collectRecapPoints();
         const el = this.makeElement({ ...cmd, points }, t);
-        this.commit({ ...s, pages: [...s.pages, { title: 'Recap', elements: [el] }], page: s.pages.length, zoom: null, zoomAt: 0 });
+        this.commit({ ...s, pages: [...s.pages, { title: 'Recap', elements: [el] }], page: s.pages.length, zoom: null, zoomAt: 0, pointer: null });
         return;
       }
       default:

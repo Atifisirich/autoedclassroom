@@ -120,6 +120,13 @@ How `points` are used: `line` two points; `polyline` and `polygon` any number (p
 ```
 `target` must be the `id` of something drawn earlier.
 
+**`pointer.move`** — the teacher's pen. A small pen with a soft shadow glides to what is being talked about. Fields: `target` (an `id` drawn earlier; the pen rests just right of it) **or** `at` (`[x, y]`), and `hide` (`true` puts the pen away). The pen puts itself away after about 7 seconds without a move, on a new page, and on `clear`. It is not a board element (it is never erased, highlighted or counted). A move that is replayed instantly (the mentor jumps back) is placed but not shown. If the `target` does not exist on the current page the pen is simply not drawn.
+```json
+{ "type": "pointer.move", "target": "eq" }
+{ "type": "pointer.move", "at": [900, 400] }
+{ "type": "pointer.move", "hide": true }
+```
+
 ### Maths pictures
 
 **`graph.plot`** — axes, curves and points.
@@ -220,6 +227,22 @@ The list is in code: `src/board/sims/index.tsx` (exported as `SIM_IDS`).
 | `poll.show` | `questionId` (a question in the lesson's `questions`), `at` (default `[200, 200]`), `id` | Draws the question on the board. The live poll on student tablets is opened by the class engine at question steps. The checker errors if the question id does not exist. |
 | `student_work.show` | `submissionId`, `at` (default `[200, 160]`), `studentName?`, `strokes?`, `text?`, `id` | Shows a child's working on the board (for the mentor to discuss). Show a name only with the child's agreement. |
 | `recap.build` | `points?` (list of text), `id` | Builds a "Recap" page. If `points` is left out, the lesson's recap points are used. |
+
+## Semantic board ops and the layout engine (live teacher)
+
+The live teacher (Teaching Engine v2) never writes coordinates. A beat carries **board ops** (`src/shared/teaching/types.ts`: `title`, `line`,
+`math`, `figure`, `callout`, `point`, `highlight`, `circle`, `underline`, `erase`, `page`, `split`, `parking`, `recap`, `raw`), each pinned to a word, and
+`compileBeat(ops, state, narrationWords)` in `src/board/layout/compile.ts` turns them into the commands above.
+
+- **Zones** (1600 × 900): title strip y 30-138; main column x 60-880; figure column x 900-1540 (it is also the second text column once the main column is full); content y 150-812; parking strip y 836-878; full-width items (number lines, timelines, recap) go below everything.
+- **Sizes by role**: title 64, `rule` 52 (blue), `step` 46, `note` 38 (grey), `label` 40 (purple), callout 40, parking 34, captions 36. Nothing below 34. Diagram / graph / geometry / sim default 640 × 420, number line 1000 wide, venn 640 × 400, image 400 × 300.
+- **No overlap**: every box is the same `estimateBox` the renderer uses. When a page is full (or has 9 things) the engine writes `page.new` (with a one-line "So far: …" strip) and carries on; a split board and the parking lot are redrawn on the new page.
+- **Split**: `split` draws a dashed divider at x 800 and two labels; `rule` / `note` / `label` lines go left, `step` / `math` / `figure` / `callout` go right.
+- **Callout** = a tinted box (`shape.draw` rect, id `<id>-box`) + text ("Remember: / Careful: / Tip:"); erasing the callout erases both.
+- **Ids** are generated when missing (`t1`, `l2`, `m3`, `f4`, `c5` …). Unknown targets and targets on an earlier page are dropped with a warning, never thrown. Re-using an id rubs out the older item first.
+- **Teacher feel**: a gesture pinned before its target is drawn is moved to the word where the target is drawn; `highlight` / `circle` / `underline` are preceded by a `pointer.move` to the same item; `holds` (`{at, ms}`) suggest natural pauses after a new picture or a circle.
+- **Board critic**: `critiqueScene(commands | CompiledBeat, { initial?, knownIds?, narrationWords?, finalPage?, strict? })` in `src/board/layout/critic.ts` reports overlap, out-of-bounds, tiny text (< 34), more than 9 things on a page, dangling targets, bad commands / timings (errors) and half-empty finished pages (> 70 % of a half, warning). `compileBeat` output always passes it.
+- `beatToSegment(beat, state)` (`src/board/layout/beatSegment.ts`) wraps a beat as a normal `Segment` so the existing `LessonPlayer` plays it unchanged.
 
 ## Adding a new command type (developer)
 

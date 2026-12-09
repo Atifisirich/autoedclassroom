@@ -38,6 +38,8 @@ export const BoardCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('student_work.show'), ...base, submissionId: z.string(), at: P.default([200, 160]), studentName: z.string().optional(), strokes: z.any().optional(), text: z.string().optional() }),
   z.object({ type: z.literal('recap.build'), ...base, points: z.array(z.string()).optional() }),
   z.object({ type: z.literal('stroke'), ...base, points: z.array(P), colour, width: z.number().default(4) }),
+  // The teacher's pen: glides to an item (`target`) or a point (`at`); `hide` puts it away. It also hides itself when idle.
+  z.object({ type: z.literal('pointer.move'), target: z.string().optional(), at: P.optional(), hide: z.boolean().optional() }),
 ]);
 export type BoardCommand = z.infer<typeof BoardCommandSchema>;
 export type BoardCommandInput = z.input<typeof BoardCommandSchema>;

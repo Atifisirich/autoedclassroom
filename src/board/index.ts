@@ -11,3 +11,6 @@ export { SIM_IDS } from './sims';
 export { BOARD_ASSETS } from './elements/Cards';
 export { compileExpr, evalExpr, ExprError } from './expr';
 export { estimateBox, boxesOverlap } from './layout';
+// Layout engine + board critic (semantic ops → positioned commands).
+export { compileBeat, critiqueScene, beatToSegment, newLayoutState } from './layout/index';
+export type { Critique, CritiqueOptions, CritiqueRule, Problem, BeatSegment } from './layout/index';

@@ -27,4 +27,5 @@ export const SAMPLE_COMMANDS: Record<BoardCommandType, BoardCommandInput> = {
   'student_work.show': { type: 'student_work.show', id: 'work', submissionId: 's1', studentName: 'Asha', strokes: [[[0.1, 0.1], [0.5, 0.6], [0.9, 0.2]]], text: '1/2 = 2/4' },
   'recap.build': { type: 'recap.build', id: 'recap' },
   stroke: { type: 'stroke', id: 'pen', points: [[200, 300], [240, 320], [300, 310]], colour: 'red' },
+  'pointer.move': { type: 'pointer.move', target: 'title' },
 };

@@ -109,6 +109,7 @@ export function commandTemplate(type: BoardCommandType): BoardCommandInput {
     case 'student_work.show': return { type, submissionId: '', text: '' };
     case 'recap.build': return { type, points: [] };
     case 'stroke': return { type, points: [[200, 200], [260, 240], [320, 200]], colour: 'red' };
+    case 'pointer.move': return { type, target: 't1' };
   }
 }
 export const emptyChecks = () => ({ ok: false, errors: ['Automatic checks have not run yet.'], warnings: [], stats: { segments: 0, commands: 0, words: 0, minutes: 0 } });

@@ -122,6 +122,6 @@ export function pickVoice<V extends VoiceLike>(voices: V[], lang: 'en' | 'hi' | 
     const p = pool.find((v) => v.name === preferred) ?? pool.find((v) => v.name.toLowerCase().includes(preferred.toLowerCase()));
     if (p) return p;
   }
-  const score = (v: V) => rank(v) * 10 - (/natural|neural|google|female|neerja|heera|swara|shruti/i.test(v.name) ? 2 : 0) - (v.default ? 1 : 0);
+  const score = (v: V) => rank(v) * 10 - (/natural|neural|google|female|neerja|heera|swara|shruti/i.test(v.name) ? 2 : 0) - (/india|indian|neerja|heera|veena|swara|prabhat|kalpana|aditi|raveena|lekha|shruti|mohan/i.test(v.name) ? 3 : 0) - (v.default ? 1 : 0);
   return [...pool].sort((a, b) => score(a) - score(b))[0];
 }

@@ -54,7 +54,7 @@ describe('BoardStage', () => {
 
     // The remaining command types, applied live while mounted: every one must render.
     const done = new Set<string>(['text.write', 'math.write', 'shape.draw', 'arrow', 'stroke', 'graph.plot', 'geometry.construct', 'diagram.insert', 'image.insert', 'sim.start', 'table.draw', 'numberline', 'venn', 'timeline', 'poll.show', 'student_work.show', 'highlight', 'circle', 'underline', 'zoom']);
-    for (const t of ['erase', 'page.new', 'recap.build', 'page.goto', 'clear'] as const) { act(() => engine.apply(SAMPLE_COMMANDS[t])); done.add(t); await frames(20); }
+    for (const t of ['pointer.move', 'erase', 'page.new', 'recap.build', 'page.goto', 'clear'] as const) { act(() => engine.apply(SAMPLE_COMMANDS[t])); done.add(t); await frames(20); }
     expect([...done].sort()).toEqual([...BOARD_COMMAND_TYPES].sort());
     expect(host.querySelector('.board-indicator')!.textContent).toContain('1 / 3');
     act(() => engine.apply({ type: 'page.goto', page: 2 }));

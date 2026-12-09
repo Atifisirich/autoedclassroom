@@ -58,6 +58,7 @@ export const commandTour: LessonScript = {
       text('Mercury is a metal, but it is a liquid!', [880, 220], { size: 48, width: 640, colour: 'red', id: 'merc' }),
       'Surprise: mercury is a metal that is not a solid, so it stays on the left only.',
       underline('merc', 'red'),
+      { type: 'pointer.move', target: 'merc' },
       { type: 'stroke', points: [[880, 400], [980, 380], [1080, 410], [1180, 380], [1280, 410], [1380, 385]], colour: 'blue', width: 6 },
       'That wavy line was drawn freehand with a stroke command.',
     ), { sources: syllabus(TOPIC, 'CBSE Class 8 Science — Materials: metals and non-metals') }),

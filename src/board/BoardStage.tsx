@@ -11,10 +11,11 @@ import { CircleMark, HighlightMark, UnderlineMark } from './elements/Decorations
 import { GeometryEl, GeometryOverlay } from './elements/Geometry';
 import { GraphEl } from './elements/Graph';
 import { MathEl } from './elements/Math';
+import { PointerPen } from './elements/Pointer';
 import { ArrowEl, ShapeEl, StrokeEl, strokePath } from './elements/Shapes';
 import { TextEl } from './elements/Text';
 import type { PollTally, StageCtx } from './elements/types';
-import type { BoardColour, BoardElement, BoardEngine, BoardState, DrawableOf, ZoomRegion } from './engine';
+import type { BoardColour, BoardElement, BoardEngine, BoardState, DrawableOf, PointerState, ZoomRegion } from './engine';
 import { estimateBox, type Box } from './layout';
 import { SimEl } from './sims';
 
@@ -178,6 +179,16 @@ export function BoardStage(props: BoardStageProps) {
     });
   }, [state, page, size.w, size.h, fontsTick]);
   const boxOf = (el: BoardElement): Box => boxes[el.id] ?? estimateBox(el.cmd);
+  /** Where the pen tip goes: just right of the item it points at, or the given point. */
+  const pointerSpot = (p: PointerState): [number, number] | null => {
+    if (p.target) {
+      const el = page.elements.find((e) => e.id === p.target);
+      if (!el) return null;
+      const b = boxOf(el);
+      return [Math.min(1500, b.x + b.w + 14), b.y + Math.min(b.h * 0.55, 90)];
+    }
+    return p.at ?? null;
+  };
 
   // ── stylus take-over ──
   const [live, setLive] = useState<[number, number][] | null>(null);
@@ -236,6 +247,7 @@ export function BoardStage(props: BoardStageProps) {
               : d.kind === 'underline' ? <UnderlineMark key={`u${el.id}@${d.bornAt}`} box={boxOf(el)} deco={d} /> : null
           )))}
         </g>
+        <PointerPen pointer={state.pointer} resolve={pointerSpot} />
         {live && live.length > 0 && <path d={strokePath(live)} fill="none" stroke={penColour} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />}
       </svg>
       {geometry.length > 0 && k0 > 0 && (

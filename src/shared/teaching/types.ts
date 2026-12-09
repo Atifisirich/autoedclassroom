@@ -125,6 +125,25 @@ export interface NextBeatResponse {
 }
 
 // ───────────── Layout engine contract (src/board/layout) ─────────────
-export interface LayoutState { page: number; used: { id: string; x: number; y: number; w: number; h: number }[]; cursorY: number; split: boolean }
-export interface CompiledBeat { commands: TimedCommand[]; state: LayoutState; warnings: string[] }
+export interface LayoutState {
+  page: number; used: { id: string; x: number; y: number; w: number; h: number }[]; cursorY: number; split: boolean;
+  // Additive bookkeeping owned by the layout engine (create with `newLayoutState()`; treat as opaque).
+  /** Counter for generated ids. */
+  seq?: number;
+  /** Every id the layout has placed and not erased → the page it is on. */
+  ids?: Record<string, number>;
+  /** Primary id → companion ids drawn with it (callout box, figure caption, bar-chart rectangles). */
+  groups?: Record<string, string[]>;
+  /** Heading of the current page (used for the "so far" strip after an automatic page break). */
+  pageTitle?: string;
+  /** Parking-lot items, carried to every new page. */
+  parked?: string[];
+  /** Labels of the split halves, redrawn after an automatic page break. */
+  splitLabels?: { left?: string; right?: string };
+}
+export interface CompiledBeat {
+  commands: TimedCommand[]; state: LayoutState; warnings: string[];
+  /** Natural pauses: playback should rest `ms` after narration word `at` has been spoken ("let them look / think"). */
+  holds?: { at: number; ms: number }[];
+}
 export const BEAT_WORDS_MIN = 25, BEAT_WORDS_MAX = 110;   // narration length guard per beat

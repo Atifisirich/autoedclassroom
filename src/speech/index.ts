@@ -190,10 +190,13 @@ export function getTTS(opts: { voice?: string } = {}): TTSProvider {
     name: 'browser',
     speak(text, o) {
       if (!loadVoices().length) { const silent: TTSProvider = fallback ?? clockTTS(); fallback = silent; return silent.speak(text, o); }
-      return browserSpeak(text, o, opts.voice);
+      // a device voice sounds hurried to children: ~10% slower than the teacher's pace (Indian-locale voices are picked first)
+      return browserSpeak(text, { ...o, rate: (o.rate ?? 1) * BROWSER_RATE }, opts.voice);
     },
   };
 }
+/** Browser voices speak a little slower than the pace asked for. */
+export const BROWSER_RATE = 0.9;
 
 // ───────────────────────── vendor voice (Sarvam) ─────────────────────────
 function hash(s: string): string {
@@ -307,11 +310,74 @@ export function sarvamTTS(orgId: string, opts: { voice?: string } = {}): TTSProv
   };
 }
 
-/** The voice a school has chosen in its settings. */
-export function ttsFor(settings: SchoolSettings | null | undefined): TTSProvider {
-  const voice = settings?.avatar?.voice || undefined;
-  if (settings?.providers?.tts === 'sarvam') return sarvamTTS(settings.org_id, { voice });
-  return getTTS({ voice });
+/** Warms the voice cache for a line (all of its chunks), so the teacher does not wait for the vendor when the beat starts. Resolves with the number of chunks cached. */
+export function warmVendorAudio(text: string, lang: string, orgId: string): Promise<number> {
+  const chunks = groupChunks(splitSentences(text));
+  return Promise.all(chunks.map((c) => vendorAudio(c.text, lang, orgId).catch(() => null))).then((r) => r.filter(Boolean).length);
+}
+
+// ───────────────────────── is a vendor voice available? ─────────────────────────
+// A school that has not chosen a voice still gets Sarvam when its server holds a key: we ask once (api.tts returns audio
+// only when a key is configured) and remember the answer on the device for half a day. Offline, the remembered answer holds.
+const VENDOR_FLAG = 'tts:vendor:available';
+const VENDOR_TTL_MS = 12 * 3600 * 1000;
+const vendorState = new Map<string, boolean>();
+const vendorProbe = new Map<string, Promise<void>>();
+export function _resetVendorProbe(): void { vendorState.clear(); vendorProbe.clear(); }
+/** True/false once known, undefined while we have not found out. */
+export function vendorKnown(orgId: string): boolean | undefined { return vendorState.get(orgId); }
+export function probeVendor(orgId: string): Promise<void> {
+  const hit = vendorProbe.get(orgId);
+  if (hit) return hit;
+  const p = (async () => {
+    try {
+      const saved = await idbGet<{ ok: boolean; at: number; org: string }>(VENDOR_FLAG);
+      if (saved && saved.org === orgId && Date.now() - saved.at < VENDOR_TTL_MS) { vendorState.set(orgId, saved.ok); return; }
+    } catch { /* no storage: ask */ }
+    try {
+      const res = await api.tts({ text: 'Namaste, class.', lang: 'en', org_id: orgId });
+      const ok = !!res?.audio;
+      vendorState.set(orgId, ok);
+      try { await idbSet(VENDOR_FLAG, { ok, at: Date.now(), org: orgId }); } catch { /* best effort */ }
+    } catch {
+      vendorProbe.delete(orgId);       // offline or a server error: try again at the next line
+    }
+  })();
+  vendorProbe.set(orgId, p);
+  return p;
+}
+
+/** Sarvam when the server has a key, else the browser voice. The first line may still use the browser while we find out. */
+export function autoTTS(orgId: string, opts: { voice?: string } = {}): TTSProvider {
+  const vendor = sarvamTTS(orgId, opts);
+  const browser = getTTS(opts);
+  return {
+    name: 'auto',
+    speak(text, o) {
+      const known = vendorKnown(orgId);
+      if (known === undefined) void probeVendor(orgId);
+      return known ? vendor.speak(text, o) : browser.speak(text, o);
+    },
+  };
+}
+
+/** The voice a school has chosen in its settings (Sarvam by default when the school has a key). `voice` = the Teacher ID persona's speaker. */
+export function ttsFor(settings: SchoolSettings | null | undefined, opts: { voice?: string } = {}): TTSProvider {
+  const voice = opts.voice || settings?.avatar?.voice || undefined;
+  const choice = settings?.providers?.tts;
+  if (choice === 'sarvam') return sarvamTTS(settings!.org_id, { voice });
+  if (choice === 'browser' || !settings?.org_id) return getTTS({ voice });
+  return autoTTS(settings.org_id, { voice });
+}
+/** Warms the voice cache for upcoming beats when a vendor voice is (or may be) in use; does nothing for the browser voice. */
+export function speechWarmer(settings: SchoolSettings | null | undefined): (text: string, lang: 'en' | 'hi' | 'te') => void {
+  const org = settings?.org_id;
+  const choice = settings?.providers?.tts;
+  if (!org || choice === 'browser') return () => undefined;
+  return (text, lang) => {
+    if (choice === 'sarvam' || vendorKnown(org)) void warmVendorAudio(text, lang, org);
+    else if (vendorKnown(org) === undefined) void probeVendor(org);
+  };
 }
 
 // ───────────────────────── speech to text (voice doubts, mentor notes) ─────────────────────────

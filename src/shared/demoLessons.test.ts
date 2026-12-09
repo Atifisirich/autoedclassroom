@@ -136,7 +136,7 @@ describe.each(DEMO_LESSONS)('demo lesson $id', ({ script }) => {
         if (cmd.type === 'page.goto') { expect(e.exp.commands.filter((x) => x.cmd.type === 'page.new').length, `${e.where}: page.goto needs pages`).toBeGreaterThan(0); onPage = []; continue; }
         if (cmd.type === 'page.new' || cmd.type === 'clear' || cmd.type === 'recap.build') { onPage = []; continue; }
         if (cmd.type === 'erase') { onPage = onPage.filter((x) => x.id !== cmd.target); continue; }
-        if (cmd.type === 'highlight' || cmd.type === 'circle' || cmd.type === 'underline' || cmd.type === 'zoom') continue;
+        if (cmd.type === 'highlight' || cmd.type === 'circle' || cmd.type === 'underline' || cmd.type === 'zoom' || cmd.type === 'pointer.move') continue;
         const box = estimateBox(cmd as DrawableCommand);
         const id = (cmd as { id?: string }).id ?? `auto${++auto}`;
         const label = `${e.where}: ${cmd.type} ${id} ${JSON.stringify(box)}`;
