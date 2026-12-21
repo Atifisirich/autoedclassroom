@@ -34,3 +34,12 @@ Last updated 2026-12-04. "Works" means exercised against the live Supabase proje
 - `classroom-api` is deployed as a small loader that imports the pinned bundle `DEPLOY_index.ts` (commit 793f018) from GitHub. To ship a new version: commit a new bundle, then redeploy the loader pointing at the new commit hash.
 - `GEMINI_API_KEY` is set. Live test: `ai_ping` OK; `generate_lesson` returns provider `gemini`, ~40 s, ~₹2 per lesson, ~10 min / 14 segments, checks pass. Each call writes a row in `classroom.ai_usage_ledger`.
 - Still open: lessons are ~10 min (target 20–30; plan is two parallel calls); no Sarvam/Anthropic/WhatsApp keys; Android APK not built; syllabus needs teacher verification; delete temp function `ai-diag-tmp`; rotate the Gemini key.
+
+## Update — Teaching Engine v2 built (21 Dec 2026)
+Built against `MASTER_PLAN.md`: layout engine + board critic + teacher pen; teacher brain (blueprints, adaptive beats, answer-and-draw); live runtime (BeatRunner, offline pack, Sarvam-ready voice, personal student cards, facilitator remote); Teacher IDs + timetable; child profile; homework, feedback cards, practice loop; coordinator plan/coverage/exam wizard; secure exam (native Android lock code, session state machine, proctoring, invigilator board); Blueprint Studio. Migrations 016–026 applied. 1022 tests pass; type-check and build clean. Edge function v7 and the web app are deployed.
+
+**Not verified live:**
+- Gemini prepaid credits ran out on 21 Dec, so `blueprint_generate`, `next_beat` and `answer_and_draw` have NOT run against a real model. First step after topping up: generate a Class 7 Maths blueprint (see ad-hoc test in the builder report) and play it on the board.
+- Android exam lock has never been compiled or run on a device.
+- No Sarvam key: voice falls back to the device voice.
+- Nothing calls `homework_generate` automatically at the end of a period yet; lesson pause/swap is stored but not enforced by the board.
