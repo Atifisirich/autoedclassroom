@@ -11,16 +11,21 @@ const NAV: { sect: string; items: { to: string; label: string; roles: Role[] }[]
   ] },
   { sect: 'Lessons', items: [
     { to: '/studio', label: 'Lesson studio', roles: ['reviewer', 'coordinator', 'principal', 'admin'] },
+    { to: '/blueprints', label: 'Teaching blueprints', roles: ['reviewer', 'coordinator', 'principal', 'admin'] },
     { to: '/board-demos', label: 'Board demos', roles: ['reviewer', 'coordinator', 'principal', 'admin', 'mentor'] },
   ] },
   { sect: 'Agents', items: [
     { to: '/coordinator', label: 'Coordinator desk', roles: ['coordinator', 'principal', 'admin'] },
+    { to: '/coordinator/plan', label: 'Term plan', roles: ['coordinator', 'principal', 'admin'] },
+    { to: '/coordinator/coverage', label: 'Syllabus coverage', roles: ['coordinator', 'principal', 'admin'] },
+    { to: '/coordinator/quality', label: 'Lesson quality', roles: ['coordinator', 'principal', 'admin', 'reviewer'] },
     { to: '/principal', label: 'Principal desk', roles: ['principal', 'admin'] },
     { to: '/group', label: 'Group view', roles: ['principal', 'admin'] },
     { to: '/wellbeing', label: 'Wellbeing watch', roles: ['counsellor'] },
   ] },
   { sect: 'Admin', items: [
     { to: '/admin', label: 'Settings & roles', roles: ['principal', 'admin'] },
+    { to: '/admin/teacher-ids', label: 'Teacher IDs & timetable', roles: ['coordinator', 'principal', 'admin'] },
     { to: '/admin/consent', label: 'Consent records', roles: ['principal', 'admin', 'coordinator'] },
     { to: '/admin/cost', label: 'AI cost & billing', roles: ['principal', 'admin'] },
     { to: '/admin/privacy', label: 'Privacy & access log', roles: ['principal', 'admin'] },

@@ -39,6 +39,12 @@ const AdminConsent = lazy(() => import('./pages/admin/AdminConsent'));
 const AdminCost = lazy(() => import('./pages/admin/AdminCost'));
 const AdminPrivacy = lazy(() => import('./pages/admin/AdminPrivacy'));
 const AdminInspection = lazy(() => import('./pages/admin/AdminInspection'));
+const AdminTeacherIds = lazy(() => import('./pages/admin/AdminTeacherIds'));
+const StudentPractice = lazy(() => import('./pages/student/StudentPractice'));
+const PlanBoard = lazy(() => import('./pages/coordinator/PlanBoard'));
+const CoverageBoard = lazy(() => import('./pages/coordinator/CoverageBoard'));
+const TeacherQuality = lazy(() => import('./pages/coordinator/TeacherQuality'));
+const BlueprintStudio = lazy(() => import('./pages/studio/BlueprintStudio'));
 
 export function App() {
   const { loading, me } = useSession();
@@ -81,6 +87,12 @@ export function App() {
           <Route path="/admin/cost" element={<AdminCost />} />
           <Route path="/admin/privacy" element={<AdminPrivacy />} />
           <Route path="/admin/inspection" element={<AdminInspection />} />
+          <Route path="/admin/teacher-ids" element={<AdminTeacherIds />} />
+          <Route path="/student/practice/:setId" element={<StudentPractice />} />
+          <Route path="/coordinator/plan" element={<PlanBoard />} />
+          <Route path="/coordinator/coverage" element={<CoverageBoard />} />
+          <Route path="/coordinator/quality" element={<TeacherQuality />} />
+          <Route path="/blueprints" element={<BlueprintStudio />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
