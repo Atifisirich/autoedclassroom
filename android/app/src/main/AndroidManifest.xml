@@ -15,6 +15,7 @@
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
+            android:lockTaskMode="if_whitelisted"
             android:exported="true">
 
             <intent-filter>
@@ -23,6 +24,19 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Lets a school tablet provision this app as device owner (adb shell dpm set-device-owner in.autoed.classroom/.ExamDeviceAdminReceiver) -->
+        <receiver
+            android:name=".ExamDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -38,4 +52,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Exam face-presence check (on-device, consent-gated) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Exam lock: Do-Not-Disturb while locked (user must also grant access in system settings), screenshot detection on Android 14+ -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 </manifest>

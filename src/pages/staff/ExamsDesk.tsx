@@ -5,6 +5,7 @@ import { useSession } from '../../lib/session';
 import type { Question, QuestionType } from '../../shared/types';
 import { Empty, ErrorNote, Loading, Modal, Page, fmtDate, fmtTime, useAction, useLoad } from '../../ui/kit';
 import { NoAccess, useCampus, useSections } from './common';
+import ExamWizard from '../coordinator/ExamWizard';
 import QuestionFields, { Q_TYPE_LABEL } from './QuestionFields';
 import { EXAM_STATUS_LABEL, EXAM_STATUS_TONE, blankQuestion, examNextStep, examProblems, localToIso, paperTotals } from './lib';
 
@@ -18,15 +19,16 @@ const CONFIRM: Record<string, string> = {
 export default function ExamsDesk() {
   const { grant, has } = useSession();
   const { branch, campus, picker: campusPicker } = useCampus();
-  const { section, info, picker, error: sectionsError } = useSections(branch);
+  const { sections, section, info, picker, error: sectionsError } = useSections(branch);
   const exams = useLoad(() => (section ? api.examList(section) : Promise.resolve([])), [section]);
   const [creating, setCreating] = useState(false);
+  const [wizard, setWizard] = useState(false);
   const [run, busy, actionError] = useAction();
   if (!grant || !has('mentor', 'coordinator', 'principal', 'admin')) return <Page title="Exams"><NoAccess /></Page>;
   const setStatus = (id: string, to: 'scheduled' | 'live' | 'closed') => { if (window.confirm(CONFIRM[to])) void run(async () => { await api.examSetStatus(id, to); await exams.reload(); }); };
   return (
     <Page title="Exams" sub="Objective answers are marked at once. Long answers get AI marks plus a teacher check before results are released."
-      actions={<>{campusPicker}{picker}<button className="btn primary" disabled={!section} onClick={() => setCreating(true)}>Create exam</button></>}>
+      actions={<>{campusPicker}{picker}<button className="btn" disabled={!sections.length} onClick={() => setWizard(true)}>Exam wizard</button><button className="btn primary" disabled={!section} onClick={() => setCreating(true)}>Create exam</button></>}>
       <ErrorNote error={sectionsError ?? exams.error ?? actionError} />
       {exams.loading ? <Loading what="Loading exams" /> : !(exams.data ?? []).length ? <Empty>No exams for {info?.label ?? 'this class'} yet.</Empty> : (
         <div className="card dk-scroll"><table className="table">
@@ -37,11 +39,12 @@ export default function ExamsDesk() {
               <td><Link className="bold" to={`/exams/${e.id}`}>{e.title}</Link></td><td>{e.subject}</td>
               <td className="small">{e.starts_at ? `${fmtDate(e.starts_at)}, ${fmtTime(e.starts_at)}` : 'Not set'}</td><td>{e.duration_min} min</td>
               <td className="small">{e.n_questions} questions · {e.max_marks} marks</td>
-              <td><span className={`pill ${EXAM_STATUS_TONE[e.status] ?? ''}`}>{EXAM_STATUS_LABEL[e.status] ?? e.status}</span></td>
+              <td><span className={`pill ${EXAM_STATUS_TONE[e.status] ?? ''}`}>{EXAM_STATUS_LABEL[e.status] ?? e.status}</span>{e.review_status === 'pending' && <div className="tiny muted">Waiting for review</div>}{e.review_status === 'rejected' && <div className="tiny muted">Changes needed</div>}</td>
               <td className="small">{e.counts ? <>{e.counts.started} started · {e.counts.submitted} submitted{e.counts.needs_verify > 0 && <> · <span className="pill amber">{e.counts.needs_verify} to check</span></>}</> : '—'}</td>
               <td><span className="row gap-sm">{step && <button className="btn sm" disabled={busy} onClick={() => setStatus(e.id, step.to)}>{step.label}</button>}<Link className="btn sm" to={`/exams/${e.id}`}>{e.status === 'closed' ? 'Check & release' : 'Review'}</Link></span></td>
             </tr>);
           })}</tbody></table></div>)}
+      {wizard && <ExamWizard sections={sections} onClose={() => setWizard(false)} onDone={() => { setWizard(false); void exams.reload(); }} />}
       {creating && section && <CreateExam section={section} label={info?.label ?? ''} cameraMode={campus?.camera_mode ?? 'off'} onClose={() => setCreating(false)} onDone={() => { setCreating(false); void exams.reload(); }} />}
     </Page>);
 }

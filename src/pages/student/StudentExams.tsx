@@ -38,10 +38,16 @@ export default function StudentExams() {
   const [open, setOpen] = useState<string | null>(null);
   if (!s.studentId) return <Page title="Exams"><NoStudent /></Page>;
   const extra = s.prefs?.extra_time_pct ?? 0;
+  const upcoming = (data ?? []).filter((e) => (e.status === 'scheduled' || e.status === 'live') && e.starts_at && new Date(e.ends_at ?? e.starts_at).getTime() > Date.now()).sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
   return (
     <Page title={tr('exams.title', L)} sub="Your exams and your own results.">
       <ErrorNote error={error} />
       {extra > 0 && <div className="banner ok" style={{ marginBottom: 12 }}>Your exams include {extra}% extra time. The clock in the exam already counts it.</div>}
+      {upcoming.length > 0 && (
+        <div className="card" style={{ marginBottom: 12 }} aria-label="Upcoming exams">
+          <h2 style={{ marginBottom: 6 }}>Upcoming exams</h2>
+          <div className="stu-list">{upcoming.map((e) => <div key={e.id}><b>{e.title}</b> · {e.subject}<div className="small muted">{fmtDate(e.starts_at)}, {fmtTime(e.starts_at)} · {e.duration_min} minutes · {e.max_marks} marks</div>{!!e.syllabus?.length && <div className="small">Syllabus: {e.syllabus.map((x) => x.name).join(', ')}</div>}</div>)}</div>
+        </div>)}
       {loading && !data ? <Loading what="Finding your exams" /> : (data ?? []).length === 0 ? <div className="card"><Empty>{tr('home.exams.none', L)}</Empty></div> : (
         <div className="stu-list">
           {(data ?? []).map((e) => {

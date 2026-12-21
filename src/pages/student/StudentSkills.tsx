@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type SkillMap, type SkillMapTopic } from '../../lib/api';
-import { Empty, ErrorNote, Loading, Page, Tabs, fmtDate, useLoad } from '../../ui/kit';
+import { Bar, Empty, ErrorNote, Loading, Page, Tabs, fmtDate, useLoad } from '../../ui/kit';
 import { NoStudent, useStudent } from './common';
 import { kindPattern, masteryLabel, trendPoints, trendSentence } from './helpers';
 import { tr } from './strings';
@@ -31,6 +31,7 @@ export default function StudentSkills() {
   const s = useStudent();
   const L = s.lang;
   const { data, error, loading } = useLoad(() => (s.studentId ? api.skillMap(s.studentId) : Promise.resolve(null)), [s.studentId]);
+  const profile = useLoad(() => (s.studentId ? api.studentProfileMe(s.studentId) : Promise.resolve(null)), [s.studentId]);
   const [subject, setSubject] = useState<string>('');
   const [topic, setTopic] = useState<SkillMapTopic | null>(null);
   const subjects = data?.subjects ?? [];
@@ -42,6 +43,26 @@ export default function StudentSkills() {
   return (
     <Page title={tr('skills.title', L)} sub="Every answer you give helps this map show what to practise next.">
       <ErrorNote error={error} />
+      {profile.data && (
+        <div className="grid c2" style={{ marginBottom: 16 }}>
+          <div className="card">
+            <div className="row between wrap"><h2>{tr('prog.skills', L)}</h2><span className="pill blue">{tr(`level.${profile.data.level}` as 'level.core', L)}</span></div>
+            {profile.data.skills.length === 0 ? <div className="muted">{tr('prog.none', L)}</div> : (
+              <div className="col">{profile.data.skills.map((k) => (
+                <div key={k.node_id} className="skill-bar-row"><span className="small bold">{k.name}</span><Bar value={k.score} tone={k.status === 'mastered' ? 'green' : k.status === 'shaky' ? 'amber' : 'red'} /><span className="small muted">{masteryLabel(k.status)}</span></div>
+              ))}</div>
+            )}
+          </div>
+          <div className="card">
+            <h2>{tr('prog.workon', L)}</h2>
+            {profile.data.work_on.length === 0 ? <div className="muted">{tr('prog.workon.none', L)}</div> : (
+              <div className="stu-list">{profile.data.work_on.map((w) => (
+                <Link key={w.node_id} to="/student/tutor" className="stu-item"><div><div className="bold">{w.name}</div><div className="small muted">{w.subject}</div></div><span className="btn sm">→</span></Link>
+              ))}</div>
+            )}
+          </div>
+        </div>
+      )}
       {!data || subjects.length === 0 ? <div className="card"><Empty>Your map will fill in as you answer questions in class and on worksheets.</Empty></div> : (
         <div className="col gap-lg">
           {subjects.length > 1 && <Tabs tabs={subjects.map((x) => ({ id: x.subject, label: x.subject }))} value={current?.subject ?? ''} onChange={(v) => { setSubject(v); setTopic(null); }} />}

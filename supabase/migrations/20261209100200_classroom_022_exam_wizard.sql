@@ -73,7 +73,7 @@ begin
     v_extra := coalesce(v_prefs.extra_time_pct,0);
     v_deadline := now() + make_interval(mins => ceil(e.duration_min*(100+v_extra)/100.0)::int);
     if e.ends_at is not null then v_deadline := least(v_deadline,e.ends_at + interval '5 minutes'); end if;
-    if v_n>0 then v_var := e.variants->(abs(hashtext(v_student::text||e.id::text)) % v_n); end if;
+    if v_n>0 then v_var := e.variants->((abs(hashtext(v_student::text||e.id::text)::bigint) % v_n)::int); end if;
     insert into classroom.exam_sessions(org_id,exam_id,student_id,seed,started_at,deadline,answers,proctor_events,status,max_marks,variant)
     values (e.org_id,p_exam,v_student,floor(random()*1000000)::int,now(),v_deadline,'{}','[]','in_progress',(select coalesce(sum((q->>'marks')::numeric),0) from jsonb_array_elements(e.questions) q),v_var->>'label')
     returning * into es;
@@ -125,7 +125,7 @@ create or replace function classroom.exam_wizard_inputs(p_section_ids uuid[], p_
 declare v_org uuid; v_grade int; v_board text; v_sub text; v_cnt int; v_branch uuid;
 begin
   perform classroom.need(coalesce(array_length(p_section_ids,1),0)>0 and coalesce(array_length(p_node_ids,1),0)>0,'Pick at least one class and one chapter');
-  select count(distinct c.org_id||c.grade::text||c.board), min(c.org_id::text)::uuid, min(c.grade), min(c.board), min(c.branch_id::text)::uuid into v_cnt, v_org, v_grade, v_board, v_branch from classroom.classrooms c where c.section_id=any(p_section_ids);
+  select count(distinct c.org_id::text||c.grade::text||c.board), min(c.org_id::text)::uuid, min(c.grade), min(c.board), min(c.branch_id::text)::uuid into v_cnt, v_org, v_grade, v_board, v_branch from classroom.classrooms c where c.section_id=any(p_section_ids);
   perform classroom.need(v_cnt=1 and (select count(*) from classroom.classrooms where section_id=any(p_section_ids))=array_length(p_section_ids,1),'Classes must be from the same grade and board');
   perform classroom.need(classroom.has_role(v_org,'mentor','coordinator','principal','admin') and not exists(select 1 from unnest(p_section_ids) s where not classroom.staff_section(s)),'Not allowed');
   perform classroom.need((select count(*) from classroom.syllabus_nodes n where n.id=any(p_node_ids) and n.kind='chapter' and n.grade=v_grade and n.board=v_board and (n.org_id is null or n.org_id=v_org))=array_length(p_node_ids,1),'Chapters must be chapters of this grade and board');

@@ -1,22 +1,28 @@
-// Exam mode: full screen, nothing else reachable (no tutor, no notes, no navigation), autosave, fair
-// proctoring with clear warnings, and the paper hands itself in when time ends. Survives a reload.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// The secure exam screen. All the rules live in src/exam/session.ts (state machine), src/exam/lock.ts (native lock +
+// browser practice fallback) and src/exam/signals.ts (review flags for staff). This page only shows them calmly:
+// a full-screen paper, a large server-anchored timer, a question navigator, flag-for-review and an autosave indicator.
+// Existing behaviour kept: answers are graded by the exam_submit function, warnings count tab/app leaves (limit from the
+// exam settings) and the paper is handed in when the limit is passed or time ends.
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, type ExamPaper } from '../../lib/api';
+import { api } from '../../lib/api';
+import { startFaceMonitor } from '../../exam/face';
+import { createDevicePorts } from '../../exam/ports';
+import { ExamSession, receiptLines } from '../../exam/session';
+import type { ProctorSignal } from '../../exam/types';
+import type { Question } from '../../shared/types';
 import { NoStudent, QuestionInput, QuestionText, stopSpeaking, useStudent } from './common';
 import {
-  SNAPSHOT_MAX_BYTES, applyProctor, buildAnswers, dataUrlBytes, draftsFromAnswers, formatClock, initialProctor, isAnswered, proctorMessage, proctorVerdict,
-  remainingMs, shouldAutoSubmit, shouldLogProctor, timerTone, type DraftAnswer, type ProctorKind, type ProctorState,
+  SNAPSHOT_MAX_BYTES, applyProctor, buildAnswer, dataUrlBytes, draftsFromAnswers, formatClock, initialProctor, isAnswered, proctorMessage, proctorVerdict,
+  shouldLogProctor, timerTone, type DraftAnswer, type ProctorKind, type ProctorState,
 } from './helpers';
 import { tr } from './strings';
+import './StudentExam.css';
 
-type Stage = 'intro' | 'loading' | 'running' | 'submitting' | 'done' | 'error';
-const HANDED_IN = ['submitted', 'graded', 'verified', 'auto_submitted', 'released'];
 const canFullscreen = () => typeof document !== 'undefined' && !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
-const goFullscreen = async () => { try { if (canFullscreen() && !document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { /* the overlay will ask again */ } };
-const leaveFullscreen = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* already out */ } };
+const LEGACY: Partial<Record<ProctorSignal['kind'], ProctorKind>> = { app_background: 'tab_switch', focus_lost: 'blur', fullscreen_exit: 'fullscreen_exit', copy_paste_attempt: 'paste' };
 
-/** One tiny front-camera frame (≤ 15 KB) for the invigilator. */
+/** One tiny front-camera frame (≤ 15 KB) for the invigilator. Only used when the school switched snapshots on AND the parent consented. */
 function grabThumb(video: HTMLVideoElement): string | null {
   for (const [w, q] of [[160, 0.5], [160, 0.3], [112, 0.3], [80, 0.25]] as const) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * 0.75);
@@ -33,256 +39,228 @@ export default function StudentExam() {
   const navigate = useNavigate();
   const s = useStudent();
   const L = s.lang;
-  const activeKey = `classroom.exam.active.${examId}`;
-  const [stage, setStage] = useState<Stage>('intro');
-  const [paper, setPaper] = useState<ExamPaper | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, DraftAnswer>>({});
+  const session = useMemo(() => new ExamSession(examId, createDevicePorts()), [examId]);
+  const st = useSyncExternalStore(session.subscribe.bind(session), session.getState.bind(session));
   const [idx, setIdx] = useState(0);
-  const [left, setLeft] = useState(0);
-  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved' | 'offline'>('saved');
+  const [q, setQ] = useState<Question | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, DraftAnswer>>({});
+  const [confirm, setConfirm] = useState(false);
   const [warning, setWarning] = useState<{ kind: ProctorKind; count: number; limit: number; final: boolean } | null>(null);
   const [needFs, setNeedFs] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+  const [note, setNote] = useState('');
+  const [staffOpen, setStaffOpen] = useState(false);
+  const [code, setCode] = useState(''); const [codeMsg, setCodeMsg] = useState('');
   const [camOn, setCamOn] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [doneNote, setDoneNote] = useState('');
-
-  const paperRef = useRef<ExamPaper | null>(null);
-  const stageRef = useRef<Stage>('intro'); stageRef.current = stage;
-  const answersRef = useRef<Record<string, any>>({});
-  const dirty = useRef(false);
-  const endMono = useRef(0);            // deadline on the tablet's steady clock (not affected by clock changes)
-  const graceUntil = useRef(0);         // ignore focus noise from our own full-screen / camera prompts
   const proctor = useRef<ProctorState>(initialProctor);
-  const submitted = useRef(false); const submitting = useRef(false);
+  const graceUntil = useRef(0);
   const stream = useRef<MediaStream | null>(null); const video = useRef<HTMLVideoElement | null>(null);
+  const phase = st.phase;
 
-  const questions = paper?.questions ?? [];
-  const answers = useMemo(() => buildAnswers(questions, drafts), [questions, drafts]);
-  answersRef.current = answers;
-  const backupKey = paper ? `classroom.exam.backup.${paper.exam_session_id}` : null;
+  // start the whole flow (precheck → identity → download) once the student is known; a reload mid-exam resumes by itself
+  useEffect(() => { if (s.studentId && session.getState().phase === 'idle') { stopSpeaking(); void session.start(); } }, [s.studentId, session]);
+  useEffect(() => () => { stopSpeaking(); stream.current?.getTracks().forEach((t) => t.stop()); }, []);
 
-  const stopCamera = useCallback(() => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; video.current = null; setCamOn(false); }, []);
-
-  const save = useCallback(async () => {
-    const p = paperRef.current;
-    if (!p || submitted.current || !dirty.current) return;
-    dirty.current = false; setSaveState('saving');
-    try { await api.examSave(p.exam_session_id, answersRef.current); setSaveState(dirty.current ? 'unsaved' : 'saved'); }
-    catch { dirty.current = true; setSaveState('offline'); }
-  }, []);
-
-  const submit = useCallback(async (auto: boolean, note: string) => {
-    const p = paperRef.current;
-    if (!p || submitted.current || submitting.current) return;
-    submitting.current = true; setStage('submitting'); setConfirm(false); setWarning(null); setDoneNote(note); stopSpeaking();
-    for (let attempt = 0; ; attempt++) {
-      try {
-        await api.examSubmit({ exam_session_id: p.exam_session_id, answers: answersRef.current, auto: auto || undefined });
-        break;
-      } catch (e: any) {
-        if (!auto && attempt >= 1 && performance.now() < endMono.current) {
-          // a hand-in the student asked for failed twice: give the paper back so nothing is lost
-          submitting.current = false; setStage('running'); setError(`Could not hand in: ${String(e?.message ?? e)}. Your answers are safe on this tablet — try again.`);
-          return;
-        }
-        if (attempt >= 60) { setError('Your answers are saved on this tablet but could not be sent. Please call your teacher now.'); setStage('error'); submitting.current = false; return; }
-        await new Promise((r) => window.setTimeout(r, 5000));
-      }
-    }
-    submitted.current = true; submitting.current = false;
-    try { localStorage.removeItem(activeKey); localStorage.removeItem(`classroom.exam.backup.${p.exam_session_id}`); } catch { /* fine */ }
-    stopCamera(); await leaveFullscreen();
-    setStage('done');
-  }, [activeKey, stopCamera]);
-
-  const startCamera = useCallback(async (p: ExamPaper) => {
-    if (p.exam.settings?.camera_snapshots !== true) return;
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('no camera on this device');
-      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
-      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st;
-      await v.play().catch(() => undefined);
-      stream.current = st; video.current = v; setCamOn(true);
-    } catch (e: any) {
-      // No camera or permission denied: note it for the invigilator and let the child write the exam.
-      void api.examEvent(p.exam_session_id, 'snapshot', { denied: true, reason: String(e?.name ?? e?.message ?? 'unavailable') }).catch(() => undefined);
-    }
-  }, []);
-
-  const beginning = useRef(false);
-  const begin = useCallback(async (resumed: boolean) => {
-    if (beginning.current) return;
-    beginning.current = true;
-    setStage('loading'); setError(null);
-    try {
-      const p = await api.examStart(examId);
-      if (HANDED_IN.includes(p.status)) { submitted.current = true; try { localStorage.removeItem(activeKey); } catch { /* fine */ } await leaveFullscreen(); setDoneNote('You have already handed in this exam.'); setStage('done'); return; }
-      paperRef.current = p; setPaper(p);
-      let d = draftsFromAnswers(p.questions, p.answers);
-      try { const b = JSON.parse(localStorage.getItem(`classroom.exam.backup.${p.exam_session_id}`) ?? 'null'); if (b && typeof b === 'object') { d = { ...d, ...b }; dirty.current = true; } } catch { /* no backup */ }
-      setDrafts(d);
-      // The deadline comes from the server (extra time included). Count it down on the tablet's steady clock,
-      // and never show more time than the paper can possibly allow if the tablet's date is wrong.
-      const cap = p.exam.duration_min * 60_000 * 2 + 60_000;
-      endMono.current = performance.now() + Math.min(remainingMs(p.deadline), cap);
-      setLeft(Math.max(0, endMono.current - performance.now()));
-      try { localStorage.setItem(activeKey, '1'); } catch { /* fine */ }
-      graceUntil.current = performance.now() + 4000;
-      await startCamera(p);
-      graceUntil.current = performance.now() + 1500;
-      if (resumed) void api.examEvent(p.exam_session_id, 'resume', {}).catch(() => undefined);
-      setNeedFs(canFullscreen() && !document.fullscreenElement);
-      setStage('running');
-    } catch (e: any) {
-      try { localStorage.removeItem(activeKey); } catch { /* fine */ }
-      await leaveFullscreen(); setError(String(e?.message ?? e)); setStage('error');
-    } finally { beginning.current = false; }
-  }, [examId, activeKey, startCamera]);
-
-  // Reload during an exam: pick up where the student was (the server returns the saved answers).
-  useEffect(() => { let was = false; try { was = localStorage.getItem(activeKey) === '1'; } catch { /* fine */ } if (was && s.studentId) void begin(true); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeKey, s.studentId]);
-  useEffect(() => () => { stopCamera(); void leaveFullscreen(); stopSpeaking(); }, [stopCamera]);
-
-  // Keep a copy on the tablet on every change, save to the school shortly after, and every 15 s.
+  // the clock, autosave and heartbeat all run from this one tick
   useEffect(() => {
-    if (stage !== 'running' || !backupKey || !dirty.current) return;
-    try { localStorage.setItem(backupKey, JSON.stringify(drafts)); } catch { /* storage full */ }
-    const id = window.setTimeout(() => { void save(); }, 1500);
-    return () => window.clearTimeout(id);
-  }, [drafts, stage, backupKey, save]);
-  useEffect(() => { if (stage !== 'running') return; const id = window.setInterval(() => { void save(); }, 15000); return () => window.clearInterval(id); }, [stage, save]);
-
-  // The clock. When it reaches zero the paper hands itself in.
-  useEffect(() => {
-    if (stage !== 'running') return;
-    const tick = () => {
-      const now = performance.now();
-      setLeft(Math.max(0, endMono.current - now));
-      if (shouldAutoSubmit({ deadline: endMono.current, now, submitted: submitted.current, submitting: submitting.current })) void submit(true, 'Time is up — your exam was handed in for you.');
-    };
-    tick();
-    const id = window.setInterval(tick, 500);
+    if (phase !== 'running') return;
+    const id = window.setInterval(() => { void session.tick(); }, 1000);
+    void session.tick();
     return () => window.clearInterval(id);
-  }, [stage, submit]);
+  }, [phase, session]);
 
-  // Proctoring.
+  // the question on screen (decrypted just now; the rest of the paper stays sealed)
+  const qid = st.questionIds[Math.min(idx, Math.max(0, st.questionIds.length - 1))];
+  useEffect(() => {
+    if (!qid || (phase !== 'running' && phase !== 'ready')) return;
+    let live = true;
+    void session.question(qid).then((question) => {
+      if (!live) return;
+      setQ(question); session.noteQuestionLength(question.id, question.text.length);
+      setDrafts((d) => (d[question.id] ? d : { ...d, [question.id]: draftsFromAnswers([question], session.getAnswers())[question.id] ?? {} }));
+    }).catch(() => { if (live) setQ(null); });
+    return () => { live = false; };
+  }, [qid, phase, session]);
+
+  const changeDraft = (question: Question, d: DraftAnswer) => { setDrafts((all) => ({ ...all, [question.id]: d })); void session.setAnswer(question.id, buildAnswer(question, d)); };
+
+  // the old warning counter (leaving the screen N times hands the paper in), now fed by the lock events
   const log = useCallback((kind: ProctorKind) => {
-    const p = paperRef.current; const now = performance.now();
-    if (!p || stageRef.current !== 'running' || now < graceUntil.current) return;
+    const sid = session.sessionId; const now = performance.now();
+    if (!sid || session.getState().phase !== 'running' || now < graceUntil.current) return;
     if (!shouldLogProctor(proctor.current, kind, now)) return;
     proctor.current = { ...proctor.current, last: { kind, at: now } };
     const settle = (server: { count: number; limit: number } | null) => {
       proctor.current = applyProctor(proctor.current, kind, now, server);
       const verdict = proctorVerdict(proctor.current);
-      if (verdict === 'submit') { void submit(true, 'The exam was handed in because the exam screen was left too many times. Your teacher has been told.'); return; }
+      if (verdict === 'submit') { setNote('The exam was handed in because the exam screen was left too many times. Your teacher has been told.'); void session.submit(true); return; }
       if (verdict !== 'ok') setWarning({ kind, count: proctor.current.count, limit: proctor.current.limit ?? proctor.current.count, final: verdict === 'final' });
     };
-    api.examEvent(p.exam_session_id, kind, { at: new Date().toISOString() }).then((r) => settle(r && typeof r.count === 'number' ? r : null)).catch(() => settle(null));
-  }, [submit]);
+    api.examEvent(sid, kind, { at: new Date().toISOString() }).then((r) => settle(r && typeof r.count === 'number' ? r : null)).catch(() => settle(null));
+  }, [session]);
+  useEffect(() => session.onSignal((sig) => { const k = LEGACY[sig.kind]; if (k) log(k); }), [session, log]);
 
+  // page-level guards (text boxes): no copy / paste / drag / context menu. Reported for staff, never punished here beyond the limit above.
   useEffect(() => {
-    if (stage !== 'running') return;
-    const onVis = () => { if (document.visibilityState === 'hidden') { log('tab_switch'); void save(); } };
-    const onBlur = () => log('blur');
-    const onFs = () => { if (canFullscreen() && !document.fullscreenElement && !submitted.current && !submitting.current) { log('fullscreen_exit'); setNeedFs(true); } else if (document.fullscreenElement) setNeedFs(false); };
-    const onPaste = (e: Event) => { e.preventDefault(); log('paste'); };
+    if (phase !== 'running') return;
     const block = (e: Event) => e.preventDefault();
+    const onPaste = (e: Event) => { e.preventDefault(); session.report('copy_paste_attempt', { via: 'paste' }); };
     const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
-    document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onBlur); document.addEventListener('fullscreenchange', onFs);
+    const onFs = () => { if (st.practice && canFullscreen()) setNeedFs(!document.fullscreenElement); };
     document.addEventListener('paste', onPaste, true); document.addEventListener('copy', block, true); document.addEventListener('cut', block, true);
     document.addEventListener('contextmenu', block, true); document.addEventListener('dragstart', block, true); document.addEventListener('drop', block, true);
-    window.addEventListener('beforeunload', onUnload);
+    document.addEventListener('fullscreenchange', onFs); window.addEventListener('beforeunload', onUnload);
+    graceUntil.current = performance.now() + 2500;
     return () => {
-      document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); document.removeEventListener('fullscreenchange', onFs);
       document.removeEventListener('paste', onPaste, true); document.removeEventListener('copy', block, true); document.removeEventListener('cut', block, true);
       document.removeEventListener('contextmenu', block, true); document.removeEventListener('dragstart', block, true); document.removeEventListener('drop', block, true);
-      window.removeEventListener('beforeunload', onUnload);
+      document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeunload', onUnload);
     };
-  }, [stage, log, save]);
+  }, [phase, session, st.practice]);
 
-  // Camera snapshots (only when the school has switched them on for this exam): one small frame a minute.
+  // on-device face presence while the exam runs (no images leave the device; only "face absent / more than one face" flags)
   useEffect(() => {
-    if (stage !== 'running' || !camOn) return;
-    const snap = () => {
-      const p = paperRef.current; const v = video.current;
-      if (!p || !v || !v.videoWidth) return;
-      const image = grabThumb(v);
-      if (image) void api.examEvent(p.exam_session_id, 'snapshot', { image }).catch(() => undefined);
-    };
-    const first = window.setTimeout(snap, 5000); const id = window.setInterval(snap, 60000);
-    return () => { window.clearTimeout(first); window.clearInterval(id); };
-  }, [stage, camOn]);
+    if (phase !== 'running' || st.faceCheck === 'off') return;
+    return startFaceMonitor((v, faces) => session.reportFace(v, faces));
+  }, [phase, st.faceCheck, session]);
 
-  // After handing in: back to the list.
-  useEffect(() => { if (stage !== 'done') return; const id = window.setTimeout(() => navigate('/student/exams', { replace: true }), 5000); return () => window.clearTimeout(id); }, [stage, navigate]);
+  // optional snapshots: only when the school switched them on and the parent consented (policy.snapshot)
+  useEffect(() => {
+    if (phase !== 'running' || !st.snapshot) return;
+    let stopped = false; let tid = 0; let iid = 0;
+    void (async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) return;
+        const stm = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
+        if (stopped) { stm.getTracks().forEach((t) => t.stop()); return; }
+        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stm; await v.play().catch(() => undefined);
+        stream.current = stm; video.current = v; setCamOn(true);
+        const snap = () => { const sid = session.sessionId; if (!sid || !v.videoWidth) return; const image = grabThumb(v); if (image) void api.examEvent(sid, 'snapshot', { thumb: image }).catch(() => undefined); };
+        tid = window.setTimeout(snap, 5000); iid = window.setInterval(snap, 60_000);
+      } catch { /* no camera: the invigilator is told through the face check, the child just writes the exam */ }
+    })();
+    return () => { stopped = true; window.clearTimeout(tid); window.clearInterval(iid); stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCamOn(false); };
+  }, [phase, st.snapshot, session]);
 
-  const setDraft = (qid: string, d: DraftAnswer) => { dirty.current = true; setSaveState('unsaved'); setDrafts((all) => ({ ...all, [qid]: d })); };
-  const backToFs = async () => { graceUntil.current = performance.now() + 1500; await goFullscreen(); setNeedFs(canFullscreen() && !document.fullscreenElement); };
+  // after hand-in: keep trying to deliver a queued paper; show the receipt until the child leaves
+  useEffect(() => {
+    if (phase !== 'submitted' || !st.receipt || st.receipt.confirmed) return;
+    const id = window.setInterval(() => { void session.syncPending(); }, 8000);
+    void session.syncPending();
+    return () => window.clearInterval(id);
+  }, [phase, st.receipt, session]);
+
+  const backToFs = async () => { graceUntil.current = performance.now() + 1500; try { if (canFullscreen() && !document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { /* ask again */ } setNeedFs(canFullscreen() && !document.fullscreenElement); };
+  const tryStaffExit = async () => {
+    const r = await session.staffExit(code).catch(() => ({ ok: false, reason: 'wrong_code' as const }));
+    if (r.ok) { navigate('/student/exams', { replace: true }); return; }
+    setCodeMsg(r.reason === 'too_many_attempts' ? 'Too many tries. Wait a minute.' : r.reason === 'no_exit_code_set' ? 'No exit code is set for this school. Ask the principal.' : 'That code is not right.');
+  };
 
   if (!s.studentId) return <div className="exam"><div className="exam-body"><NoStudent /></div></div>;
 
-  if (stage === 'intro' || stage === 'loading') {
+  // ───────────── before the paper opens ─────────────
+  if (phase === 'idle' || phase === 'precheck' || phase === 'identity' || phase === 'downloading') {
     return (
       <div className="exam"><div className="exam-body"><div className="exam-body-in"><div className="card col">
-        <h1>Before you start</h1>
-        <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9, fontSize: 16 }}>
-          <li>The exam opens in <b>full screen</b>. Stay on this screen until you hand in.</li>
-          <li>The clock starts when you tap Start. When time ends, your paper is <b>handed in for you</b>.</li>
-          <li>Your answers are saved all the time. If the tablet restarts, open the exam again and carry on.</li>
-          <li>Leaving the exam screen, switching apps or pasting is noted for your teacher. After a few times the exam is handed in.</li>
-          <li>Notes, the tutor and other pages are closed during the exam.</li>
-          {(s.prefs?.extra_time_pct ?? 0) > 0 && <li>Your extra time ({s.prefs!.extra_time_pct}%) is already included in the clock.</li>}
-        </ul>
+        <h1>{phase === 'identity' ? 'Look at the camera' : phase === 'downloading' ? 'Opening your paper…' : 'Getting your exam ready…'}</h1>
+        {phase === 'identity' && <p>Hold the tablet steady and look at the screen for a few seconds. This only checks that a face is there. No picture is kept.</p>}
+        {st.precheck.length > 0 && <Checks items={st.precheck} />}
+        <p className="muted">Please wait.</p>
+      </div></div></div></div>
+    );
+  }
+  if (phase === 'blocked') {
+    return (
+      <div className="exam"><div className="exam-body"><div className="exam-body-in"><div className="card bad col">
+        <h1>The exam cannot start yet</h1>
+        <p className="exam-ask">Ask your invigilator.</p>
+        <Checks items={st.blockers.length ? st.blockers : st.precheck} />
         <div className="row wrap">
-          <button className="btn primary stu-big" disabled={stage === 'loading'} onClick={() => { void goFullscreen(); void begin(false); }}>{stage === 'loading' ? 'Opening your paper…' : tr('exam.start', L)}</button>
-          {stage === 'intro' && <Link className="btn stu-big" to="/student/exams">Not now</Link>}
+          {st.needsInvigilator === 'identity'
+            ? <button className="btn primary stu-big" onClick={() => void session.invigilatorOverride()}>Invigilator: I have checked this student</button>
+            : <button className="btn primary stu-big" onClick={() => void session.start()}>Try again</button>}
+          <Link className="btn stu-big" to="/student/exams">Back to exams</Link>
         </div>
       </div></div></div></div>
     );
   }
-  if (stage === 'error') {
+  if (phase === 'failed') {
     return (
       <div className="exam"><div className="exam-body"><div className="exam-body-in"><div className="card bad col">
-        <h1>This exam could not be opened</h1><p>{error}</p><p className="muted">Please tell your teacher.</p>
-        <div className="row wrap"><button className="btn primary stu-big" onClick={() => void begin(false)}>Try again</button><Link className="btn stu-big" to="/student/exams">Back to exams</Link></div>
+        <h1>This exam could not be opened</h1><p>{st.error}</p><p className="muted">Please tell your teacher.</p>
+        <div className="row wrap"><button className="btn primary stu-big" onClick={() => void session.start()}>Try again</button><Link className="btn stu-big" to="/student/exams">Back to exams</Link></div>
       </div></div></div></div>
     );
   }
-  if (stage === 'done') {
+  if (phase === 'submitted') {
+    const r = st.receipt;
     return (
       <div className="exam"><div className="exam-body"><div className="exam-body-in"><div className="card good col" style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 48 }} aria-hidden>✅</div><h1>Exam handed in</h1><p>{doneNote || 'Well done for finishing. Your results will appear on the Exams page when your teacher releases them.'}</p>
+        <div style={{ fontSize: 48 }} aria-hidden>{r && !r.confirmed ? '📥' : '✅'}</div>
+        <h1>{st.alreadySubmitted && !r ? 'Already handed in' : 'Exam handed in'}</h1>
+        <p>{note || (st.alreadySubmitted && !r ? 'You have already handed in this exam.' : 'Well done for finishing. Your results will appear on the Exams page when your teacher releases them.')}</p>
+        {r && <div className="exam-receipt" aria-label="Receipt">{receiptLines(r).map((l, i) => <div key={i}>{l.startsWith('Receipt code:') ? <>Receipt code: <b>{l.slice(14)}</b></> : l}</div>)}</div>}
         <div><Link className="btn primary stu-big" to="/student/exams" replace>Back to exams</Link></div>
       </div></div></div></div>
     );
   }
-  if (!paper) return null;
+  if (phase === 'ready') {
+    return (
+      <div className="exam"><div className="exam-body"><div className="exam-body-in"><div className="card col">
+        <h1>Before you start</h1>
+        {st.practice && <div className="banner" role="note">Practice mode — not secure. This browser cannot lock your device, so your teacher will watch more closely.</div>}
+        <Checks items={st.precheck} />
+        <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9, fontSize: 16 }}>
+          <li>The exam stays on this screen until you hand in. Notifications and other apps are closed.</li>
+          <li>The clock starts when you tap Start. When time ends, your paper is <b>handed in for you</b>.</li>
+          <li>Your answers are saved all the time, even without internet. If the tablet restarts, open the exam again and carry on.</li>
+          <li>Leaving the exam screen or pasting is noted for your teacher. After a few times the exam is handed in.</li>
+          {(s.prefs?.extra_time_pct ?? 0) > 0 && <li>Your extra time ({s.prefs!.extra_time_pct}%) is already included in the clock.</li>}
+        </ul>
+        <div className="row wrap">
+          <button className="btn primary stu-big" onClick={() => { void session.begin(); }}>{tr('exam.start', L)}</button>
+          <Link className="btn stu-big" to="/student/exams">Not now</Link>
+        </div>
+      </div></div></div></div>
+    );
+  }
 
-  const q = questions[Math.min(idx, questions.length - 1)];
+  // ───────────── running / submitting ─────────────
+  const total = st.questionIds.length;
+  const answers = session.getAnswers();
   const answered = (id: string) => isAnswered(answers[id]);
-  const nDone = questions.filter((x) => answered(x.id)).length;
-  const tone = timerTone(left);
+  const tone = timerTone(st.remainingMs);
+  const flaggedNow = qid ? st.flagged.includes(qid) : false;
   return (
     <div className="exam">
+      {st.practice && <div className="exam-practice" role="note">Practice mode — not secure</div>}
+      {st.paused && <div className="exam-paused" role="status">Your invigilator has paused the clock. Wait for them to continue.</div>}
       <div className="exam-top">
-        <div><div className="bold">{paper.exam.title}</div><div className="small" style={{ opacity: .8 }}>{paper.exam.subject}{paper.seat ? ` · ${tr('exam.seat', L)} ${paper.seat}` : ''} · {s.name}</div></div>
+        <div onDoubleClick={() => { setStaffOpen(true); setCode(''); setCodeMsg(''); }}>
+          <div className="bold">{st.title}</div>
+          <div className="small" style={{ opacity: .8 }}>{st.subject}{st.seat ? ` · ${tr('exam.seat', L)} ${st.seat}` : ''} · {s.name}</div>
+        </div>
         <div className="row wrap">
           {camOn && <span className="exam-cam" role="status"><i /> Camera on</span>}
-          <span className="small" style={{ opacity: .85 }} role="status">{saveState === 'saved' ? `✓ ${tr('exam.saved', L)}` : saveState === 'offline' ? '⚠ No network — answers kept on this tablet' : 'Saving…'}</span>
-          <div className={`exam-timer ${tone === 'ok' ? '' : tone}`} role="timer" aria-label={tr('exam.left', L)}>⏱ {formatClock(left)}</div>
+          <span className={`exam-save ${st.saveState === 'offline' ? 'offline' : ''}`} role="status">
+            {st.saveState === 'saved' ? `✓ ${tr('exam.saved', L)}` : st.saveState === 'offline' ? '⚠ No network — answers kept on this tablet' : 'Saving…'}
+          </span>
+          <div className={`exam-timer ${tone === 'ok' ? '' : tone}`} role="timer" aria-label={tr('exam.left', L)}>⏱ {formatClock(st.remainingMs)}</div>
         </div>
       </div>
 
       <div className="exam-body"><div className="exam-body-in">
-        {error && <div className="banner err" style={{ marginBottom: 12 }}>{error}</div>}
+        {st.error && <div className="banner err" style={{ marginBottom: 12 }}>{st.error}</div>}
         <div className="exam-nav" aria-label="Questions">
-          {questions.map((x, i) => <button key={x.id} className={`exam-navbtn ${answered(x.id) ? 'done' : ''} ${i === idx ? 'on' : ''}`} aria-label={`Question ${i + 1}${answered(x.id) ? ', answered' : ''}`} aria-current={i === idx} onClick={() => setIdx(i)}>{i + 1}</button>)}
+          {st.questionIds.map((id, i) => (
+            <button key={id} className={`exam-navbtn ${answered(id) ? 'done' : ''} ${i === idx ? 'on' : ''} ${st.flagged.includes(id) ? 'flag' : ''}`}
+              aria-label={`Question ${i + 1}${answered(id) ? ', answered' : ''}${st.flagged.includes(id) ? ', marked to come back to' : ''}`} aria-current={i === idx} onClick={() => setIdx(i)}>{i + 1}</button>
+          ))}
         </div>
-        {q && (
+        {q && qid === q.id && (
           <div className="card" key={q.id}>
             <QuestionText q={q} n={idx + 1} prefs={s.prefs} lang={L} extra={<div className="small muted">{q.marks} mark{q.marks === 1 ? '' : 's'}{q.type === 'steps' ? ' · show your working, one line per step' : ''}</div>} />
-            <QuestionInput q={q} draft={drafts[q.id]} onChange={(d) => setDraft(q.id, d)} lang={L} disabled={stage !== 'running'} />
+            <QuestionInput q={q} draft={drafts[q.id]} onChange={(d) => changeDraft(q, d)} lang={L} disabled={phase !== 'running' || st.paused} />
           </div>
         )}
       </div></div>
@@ -290,21 +268,22 @@ export default function StudentExam() {
       <div className="exam-foot">
         <div className="row">
           <button className="btn stu-big" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← Back</button>
-          <button className="btn stu-big" disabled={idx >= questions.length - 1} onClick={() => setIdx(idx + 1)}>Next →</button>
+          <button className="btn stu-big" disabled={idx >= total - 1} onClick={() => setIdx(idx + 1)}>Next →</button>
+          <button className={`btn stu-big ${flaggedNow ? 'primary' : ''}`} aria-pressed={flaggedNow} onClick={() => qid && void session.toggleFlag(qid)}>⚑ {flaggedNow ? 'Marked to come back' : 'Come back to this'}</button>
         </div>
-        <span className="muted">{nDone} of {questions.length} answered</span>
-        <button className="btn good stu-big" disabled={stage !== 'running'} onClick={() => setConfirm(true)}>{tr('exam.submit', L)}</button>
+        <span className="muted">{st.answeredCount} of {total} answered{st.flagged.length ? ` · ${st.flagged.length} marked` : ''}</span>
+        <button className="btn good stu-big" disabled={phase !== 'running'} onClick={() => setConfirm(true)}>{tr('exam.submit', L)}</button>
       </div>
 
-      {stage === 'submitting' && <div className="exam-overlay"><div className="card"><h1>Handing in your exam…</h1><p className="muted">Please wait. Do not close the tablet.</p></div></div>}
-      {stage === 'running' && confirm && (
+      {phase === 'submitting' && <div className="exam-overlay"><div className="card"><h1>Handing in your exam…</h1><p className="muted">Please wait. Do not close the tablet.</p></div></div>}
+      {phase === 'running' && confirm && (
         <div className="exam-overlay"><div className="card col">
           <h1>Hand in your exam?</h1>
-          <p>{nDone < questions.length ? `You have answered ${nDone} of ${questions.length} questions. ${questions.length - nDone} still empty.` : 'You have answered every question.'} You cannot change answers after handing in. Time left: {formatClock(left)}.</p>
-          <div className="row" style={{ justifyContent: 'center' }}><button className="btn stu-big" onClick={() => setConfirm(false)}>Keep working</button><button className="btn good stu-big" onClick={() => void submit(false, '')}>Yes, hand in</button></div>
+          <p>{st.answeredCount < total ? `You have answered ${st.answeredCount} of ${total} questions. ${total - st.answeredCount} still empty.` : 'You have answered every question.'}{st.flagged.length ? ` ${st.flagged.length} marked to come back to.` : ''} You cannot change answers after handing in. Time left: {formatClock(st.remainingMs)}.</p>
+          <div className="row" style={{ justifyContent: 'center' }}><button className="btn stu-big" onClick={() => setConfirm(false)}>Keep working</button><button className="btn good stu-big" onClick={() => { setConfirm(false); void session.submit(false); }}>Yes, hand in</button></div>
         </div></div>
       )}
-      {stage === 'running' && !confirm && warning && (
+      {phase === 'running' && !confirm && warning && (
         <div className="exam-overlay" role="alertdialog"><div className="card warn col">
           <h1>⚠ Please stay on the exam</h1>
           <p>{proctorMessage(warning.kind)} This has been noted for your teacher.</p>
@@ -313,12 +292,28 @@ export default function StudentExam() {
           <div><button className="btn primary stu-big" onClick={() => { setWarning(null); void backToFs(); }}>I understand — back to my exam</button></div>
         </div></div>
       )}
-      {stage === 'running' && !confirm && !warning && needFs && (
+      {phase === 'running' && !confirm && !warning && needFs && st.practice && (
         <div className="exam-overlay"><div className="card col">
           <h1>Tap to continue your exam</h1><p>The exam runs in full screen. Your answers are safe and the clock is still running.</p>
           <div><button className="btn primary stu-big" onClick={() => void backToFs()}>Continue in full screen</button></div>
         </div></div>
       )}
+      {staffOpen && (
+        <div className="exam-overlay"><div className="card col">
+          <h1>Invigilator</h1><p>Enter the staff code to unlock this device. The exam stays open for the student to continue later.</p>
+          <input className="exam-code-input" inputMode="numeric" autoComplete="off" aria-label="Staff code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))} />
+          {codeMsg && <div className="banner err">{codeMsg}</div>}
+          <div className="row" style={{ justifyContent: 'center' }}><button className="btn stu-big" onClick={() => setStaffOpen(false)}>Cancel</button><button className="btn primary stu-big" disabled={code.length < 4} onClick={() => void tryStaffExit()}>Unlock</button></div>
+        </div></div>
+      )}
     </div>
+  );
+}
+
+function Checks({ items }: { items: { id: string; label: string; ok: boolean; required: boolean; detail: string }[] }) {
+  return (
+    <ul className="exam-checks" aria-label="Checks before the exam">
+      {items.map((i) => <li key={i.id + i.label} className={i.ok ? '' : i.required ? 'bad' : ''}><span className="mark" aria-hidden>{i.ok ? '✓' : i.required ? '✗' : '–'}</span><span><b>{i.label}</b> — {i.detail}</span></li>)}
+    </ul>
   );
 }

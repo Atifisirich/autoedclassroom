@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Exam lock: the Capacitor plugin and the device-admin receiver are found by name
+-keep class in.autoed.classroom.ExamLockPlugin { *; }
+-keep class in.autoed.classroom.ExamDeviceAdminReceiver { *; }

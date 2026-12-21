@@ -148,3 +148,14 @@ button.stu-item { font: inherit; text-align: left; cursor: pointer; width: 100%;
 .replay-seg { font: inherit; text-align: left; width: 100%; padding: 10px 12px; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
 .replay-seg.on { border-color: var(--blue); background: var(--blue-soft); font-weight: 600; }
 .modal.notes-sheet { width: min(1000px, 100%); max-height: 94vh; }
+
+/* feedback card + today */
+.fb-card { border-left: 5px solid var(--blue); }
+.fb-row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: start; }
+.fb-row ul { margin: 0; padding-left: 18px; }
+.fb-tag { font-weight: 700; }
+.fb-row.fix .fb-tag { color: #b45309; } .fb-row.do .fb-tag { color: #166534; }
+@media (max-width: 600px) { .fb-row { grid-template-columns: 1fr; } }
+.stu-slot { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.stu-slot.now { border-color: var(--blue); background: #f5f9ff; }
+.skill-bar-row { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 80px; gap: 10px; align-items: center; }

@@ -2,6 +2,7 @@
 // Student data is only reachable through these calls: each one checks the caller's role and writes the access log.
 import { rpc, fn, supabase } from './supabase';
 import type { AgentAnswer, GradeResult, LessonScript, Question, ScriptChecks } from '../shared/types';
+import type { CoverageAlert, CoverageSnapshot, ExamGenerateInput, ExamGenerateResult, ExamPlan, ExamsMonth, LessonPause, ModerationItem, PlanGenerateResult, PlanInputs, QualityNote, QualityRow, QualitySample, SchoolCalendarRow, TermPlanRow } from '../shared/plan/api-types';
 import type { AnswerDrawRequest, AnswerDrawResponse, Beat, Blueprint, CheckResult, NextBeatRequest, NextBeatResponse, TeacherPersona } from '../shared/teaching/types';
 
 export type Role = 'admin' | 'principal' | 'coordinator' | 'reviewer' | 'mentor' | 'counsellor' | 'student' | 'parent';
@@ -24,12 +25,21 @@ export interface AssignmentSummary { assignment_id: string; worksheet_id: string
 export interface AssignmentDetail { assignment: AssignmentSummary; items: Question[]; last_submission: null | { id: string; answers: Record<string, any>; pages: any[]; ai_marks: number; max_marks: number; feedback: GradeResult['results']; final_marks: number | null; teacher_verified: boolean; needs_review: boolean; fixit: Record<string, any> } }
 export interface SkillMapTopic { id: string; name: string; status: 'mastered' | 'shaky' | 'weak' | 'not_started'; score: number | null; attempts: number; evidence: { ok: boolean; at: string; src?: string; q?: string }[] }
 export interface SkillMap { student: { id: string; name: string }; subjects: { subject: string; chapters: { id: string; name: string; topics: SkillMapTopic[] }[] }[]; error_patterns: { subject: string | null; pattern: string; count: number; last_seen: string }[]; advice: { student: string[]; mentor: string[]; parent: string[] }; trend: { week: string; accuracy: number | null }[] }
-export interface ExamSummary { id: string; title: string; subject: string; section_id: string; duration_min: number; starts_at: string | null; ends_at: string | null; status: 'draft' | 'scheduled' | 'live' | 'closed' | 'results_released'; n_questions: number; max_marks: number; my?: { status: string; final_marks: number | null; max_marks: number | null } | null; counts?: { started: number; submitted: number; needs_verify: number } }
+export interface ExamSummary { id: string; title: string; subject: string; section_id: string; duration_min: number; starts_at: string | null; ends_at: string | null; status: 'draft' | 'scheduled' | 'live' | 'closed' | 'results_released'; n_questions: number; max_marks: number; my?: { status: string; final_marks: number | null; max_marks: number | null } | null; counts?: { started: number; submitted: number; needs_verify: number }; release_at?: string | null; results_release_at?: string | null; review_status?: 'none' | 'pending' | 'approved' | 'rejected'; syllabus?: { node_id: string; name: string }[]; term?: string | null }
 export interface ExamPaper { exam_session_id: string; exam: { id: string; title: string; subject: string; duration_min: number; settings: Record<string, any> }; questions: Question[]; answers: Record<string, any>; deadline: string; seat: string | null; status: string }
 export interface AgentReport { id: string; org_id: string; branch_id: string | null; from_agent: string; to_agent: string; section_id: string | null; kind: 'daily' | 'weekly' | 'brief' | 'group'; period_start: string; period_end: string; content: any; narrative: string | null; created_at: string }
 export interface AgentDecision { id: string; org_id: string; branch_id: string | null; agent: string; kind: string; title: string; detail: string | null; payload: any; needs_role: Role; status: 'proposed' | 'approved' | 'rejected' | 'done'; decided_at: string | null; decision_note: string | null; created_at: string }
 export interface ClassroomAdminRow { id: string; section_id: string; branch_id: string; branch_name: string; label: string; grade: number; board: string; room_label: string | null; device_code: string | null; active: boolean; students: number }
 export type AgentName = 'class_daily' | 'coordinator_weekly' | 'principal_brief' | 'wellbeing' | 'parent_digest' | 'group' | 'plan_week' | 'nightly';
+
+export interface TeacherIdRow { id: string; org_id: string; section_id: string; section_label: string | null; subject: string; grade: number; board: string; persona: { name: string; voice?: string; languages: string[]; style: string; paceWpm: number; honorific: string }; coordinator_user_id: string | null; active: boolean }
+export interface TimetableSlot { id: string; teacher_id: string; weekday: number; start_time: string; end_time: string; period_label: string | null; blueprint_id: string | null; plan_item_id: string | null; subject: string; teacher_name: string; persona: TeacherIdRow['persona'] }
+export type CurrentSlot = { none: true; now_ist: string; weekday: number } | { none: false; now_ist: string; weekday: number; slot: { id: string; start_time: string; end_time: string; period_label: string | null }; teacher: { id: string; section_id: string; subject: string; grade: number; board: string; persona: TeacherIdRow['persona'] }; blueprint_id: string | null; plan_item_id: string | null };
+export interface FeedbackCard { id: string; submission_id: string; subject: string | null; strengths: string[]; fix: string[]; do_next: string[]; summary: string | null; recheck_on: string | null; practice_set_id: string | null; lang: 'en' | 'hi' | 'te'; created_at: string }
+export interface PracticeSetRow { id: string; title: string; skill: string | null; subject: string | null; recheck_on: string; status: 'open' | 'done'; n_questions: number; correct: number | null; total: number | null; check_due: boolean }
+export interface StudentProfile { student: { id: string; first_name: string; section_id: string; section: string | null; grade: number | null }; language: 'en' | 'hi' | 'te'; level: 'support' | 'core' | 'stretch'; skills: { node_id: string; name: string; subject: string; score: number; attempts: number; status: 'mastered' | 'shaky' | 'weak' }[]; work_on: { node_id: string; name: string; subject: string; score: number }[]; patterns: { subject: string | null; pattern: string; count: number }[]; prefs: Partial<StudentPrefs>; teachers: { id: string; subject: string; persona: TeacherIdRow['persona'] }[] }
+export interface StudentToday { date: string; weekday: number; timetable: { start_time: string; end_time: string; period_label: string | null; subject: string; teacher_name: string }[]; taught: { session_id: string; subject: string | null; title: string | null; recap: string[]; date: string }[]; due: AssignmentSummary[]; cards: FeedbackCard[]; practice: { id: string; title: string; skill: string | null; subject: string | null; recheck_on: string; check_due: boolean }[] }
+export interface ParentWeekly { first_name: string; from: string; to: string; lang: 'en' | 'hi' | 'te'; taught: { date: string; subject: string | null; title: string | null; recap: string[]; dinner: string[] }[]; did: { worksheets: number; items: { title: string; subject: string | null; marks: number | null; max: number | null }[]; practice_done: number; practice_open: number }; strong: string[]; practise: string[]; home_tip: string | null }
 
 export const api = {
   // ── identity & setup
@@ -248,5 +258,50 @@ export const api = {
   /** Mentor / kiosk: attach the beat (seq from next_beat) or its check result to the session record. */
   beatLog: (session: string, seq: number, beat?: Beat | null, check?: CheckResult | null) => rpc<void>('beat_log', { p_session: session, p_seq: seq, p_beat: beat ?? null, p_check: check ?? null }),
   beatList: (session: string) => rpc<{ seq: number; beat: Beat; check_result: CheckResult | null; at: string }[]>('beat_list', { p_session: session }),
+  // ── Teacher IDs, child profile, homework that teaches, practice loop (migrations 016–019)
+  teacherIdList: (org: string, section?: string) => rpc<TeacherIdRow[]>('teacher_id_list', { p_org: org, p_section: section ?? null }),
+  teacherIdUpsert: (org: string, t: { id?: string; section_id: string; subject: string; board?: string; persona: Record<string, any>; coordinator_user_id?: string | null; active?: boolean }) => rpc<string>('teacher_id_upsert', { p_org: org, p: t }),
+  timetableGet: (section: string, weekday?: number) => rpc<TimetableSlot[]>('timetable_get', { p_section: section, p_weekday: weekday ?? null }),
+  timetableSet: (section: string, slots: { teacher_id: string; weekday: number; start_time: string; end_time: string; period_label?: string | null; blueprint_id?: string | null; plan_item_id?: string | null }[]) => rpc<number>('timetable_set', { p_section: section, p_slots: slots }),
+  currentSlot: (section: string, at?: string) => rpc<CurrentSlot>('current_slot', { p_section: section, p_at: at ?? new Date().toISOString() }),
+  seedDemoTeacherIds: (org: string) => rpc<{ teacher_ids: number; slots: number }>('seed_demo_teacher_ids', { p_org: org }),
+  studentProfileMe: (student?: string) => rpc<StudentProfile>('student_profile_me', { p_student: student ?? null }),
+  studentToday: (student: string) => rpc<StudentToday>('student_today', { p_student: student }),
+  feedbackCards: (student: string, limit = 10) => rpc<FeedbackCard[]>('feedback_cards_list', { p_student: student, p_limit: limit }),
+  practiceSets: (student: string) => rpc<PracticeSetRow[]>('practice_sets_list', { p_student: student }),
+  practiceSet: (id: string) => rpc<{ id: string; title: string; skill: string | null; subject: string | null; recheck_on: string; status: 'open' | 'done'; correct: number | null; total: number | null; items: Question[] }>('practice_set_get', { p_set: id }),
+  homeworkSets: (section: string) => rpc<{ id: string; title: string; subject: string | null; due_at: string | null; minutes_budget: number; levels: Record<string, { worksheet_id: string; n_questions: number; minutes: number }>; n_assigned: number; created_at: string }[]>('homework_sets_list', { p_section: section }),
+  parentWeeklySummary: (student: string) => rpc<ParentWeekly>('parent_weekly_summary', { p_student: student }),
+  homeworkGenerate: (p: { section_id: string; session_id?: string; script_id?: string; blueprint_id?: string; blueprint?: Record<string, any>; due_at?: string; minutes_budget?: number; n_per_level?: number; title?: string }) =>
+    fn<{ homework_id: string; worksheets: Record<string, string>; assigned: number; due_at: string; minutes_budget: number; minutes_cap_per_day: number; minutes_used_before: number; questions: Record<'support' | 'core' | 'stretch', number>; dropped: number }>('homework_generate', p),
+  feedbackCard: (p: { submission_id: string; lang?: 'en' | 'hi' | 'te' }) => fn<{ card: FeedbackCard | null; practice_set_id: string | null; provider: string; fallback: boolean; created: boolean; reason?: string }>('feedback_card', p),
+  practiceSubmit: (p: { practice_set_id: string; answers: Record<string, any> }) => fn<{ already_done: boolean; correct: number; total: number; mastery: number | null; recheck_on?: string; results: { id: string; correct: boolean; marks: number; max: number; feedback: string }[] }>('practice_submit', p),
+
+  // ── Coordinator OS (plan.ts builder): term plans, coverage, teacher quality, exam wizard
+  planInputs: (section: string, subject: string) => rpc<PlanInputs>('plan_inputs', { p_section: section, p_subject: subject }),
+  termPlanSave: (p: { id?: string; section_id: string; subject: string; academic_year?: string; term?: string; start_date: string; end_date: string; items: unknown[]; params?: Record<string, unknown>; status?: 'draft' | 'proposed'; keep_approved?: boolean }) => rpc<string>('term_plan_save', { p }),
+  termPlanApprove: (plan: string, approve = true) => rpc<void>('term_plan_approve', { p_plan: plan, p_approve: approve }),
+  termPlanList: (section: string) => rpc<TermPlanRow[]>('term_plan_list', { p_section: section }),
+  calendarList: (org: string, branch?: string) => rpc<SchoolCalendarRow[]>('calendar_list', { p_org: org, p_branch: branch ?? null }),
+  calendarSave: (org: string, p: { id?: string; kind: string; title: string; starts_on: string; ends_on?: string; branch_id?: string | null; section_id?: string | null }) => rpc<string>('calendar_save', { p_org: org, p }),
+  calendarDelete: (id: string) => rpc<void>('calendar_delete', { p_id: id }),
+  planGenerate: (p: { section_id: string; subject: string; term?: string; academic_year?: string; start: string; end: string; order?: string[]; params?: Record<string, number>; calendar_extra?: unknown[]; today?: string; summaries?: boolean; save?: boolean; plan_id?: string; keep_approved?: boolean }) => fn<PlanGenerateResult>('plan_generate', p),
+  coverageSnapshot: (section: string, subject?: string) => rpc<CoverageSnapshot>('coverage_snapshot', { p_section: section, p_subject: subject ?? null }),
+  coverageAlerts: (org: string, branch?: string) => rpc<CoverageAlert[]>('coverage_alerts', { p_org: org, p_branch: branch ?? null }),
+  teacherQuality: (org: string, branch?: string, days = 30) => rpc<QualityRow[]>('teacher_quality', { p_org: org, p_branch: branch ?? null, p_days: days }),
+  qualitySamples: (org: string, days = 14, pct = 10) => rpc<QualitySample[]>('quality_samples', { p_org: org, p_days: days, p_pct: pct }),
+  qualityNoteAdd: (org: string, p: { kind: 'parent_complaint' | 'facilitator_note' | 'review'; note: string; section_id?: string; script_id?: string; session_id?: string }) => rpc<string>('quality_note_add', { p_org: org, p }),
+  qualityNoteResolve: (id: string) => rpc<void>('quality_note_resolve', { p_id: id }),
+  qualityNotesList: (org: string, script?: string) => rpc<QualityNote[]>('quality_notes_list', { p_org: org, p_script: script ?? null }),
+  lessonPauseSet: (org: string, script: string, paused: boolean, o: { section?: string; swap?: string; reason?: string } = {}) => rpc<void>('lesson_pause_set', { p_org: org, p_script: script, p_paused: paused, p_section: o.section ?? null, p_swap: o.swap ?? null, p_reason: o.reason ?? null }),
+  lessonPausesList: (org: string) => rpc<LessonPause[]>('lesson_pauses_list', { p_org: org }),
+  examGenerate: (p: ExamGenerateInput) => fn<ExamGenerateResult>('exam_generate', { ...p }),
+  examWizardSave: (p: Record<string, unknown>) => rpc<string[]>('exam_wizard_save', { p }),
+  examPlanGet: (exam: string) => rpc<ExamPlan>('exam_plan_get', { p_exam: exam }),
+  examReviewDecide: (exam: string, approve: boolean, note?: string) => rpc<void>('exam_review_decide', { p_exam: exam, p_approve: approve, p_note: note ?? null }),
+  examSchedule: (exam: string, p: { starts: string; ends?: string | null; release_at?: string | null; results_release_at?: string | null; results_auto?: boolean }) => rpc<{ visible_from: string; starts_at: string }>('exam_schedule', { p_exam: exam, p_starts: p.starts, p_ends: p.ends ?? null, p_release_at: p.release_at ?? null, p_results_release_at: p.results_release_at ?? null, p_results_auto: p.results_auto ?? false }),
+  examModerationQueue: (exam: string) => rpc<ModerationItem[]>('exam_moderation_queue', { p_exam: exam }),
+  examModerate: (item: string, marks: number) => rpc<void>('exam_moderate', { p_item: item, p_marks: marks }),
+  examsMonth: (org: string, branch?: string) => rpc<ExamsMonth>('exams_month', { p_org: org, p_branch: branch ?? null }),
 };
 export type Api = typeof api;

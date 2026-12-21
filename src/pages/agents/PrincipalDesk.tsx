@@ -20,6 +20,8 @@ export default function PrincipalDesk() {
   const dash = useLoad(() => (org && branch ? api.dashboardSchool(org, branch) : Promise.resolve(null)), [org, branch]);
   const weekly = useLoad(() => api.reports(org, { to: 'principal', kind: 'weekly' }), [org]);
   const decisions = useLoad(() => api.decisions(org, 'proposed'), [org]);
+  const cov = useLoad(() => (org ? api.coverageAlerts(org, branch || undefined).catch(() => null) : Promise.resolve(null)), [org, branch]);
+  const exm = useLoad(() => (org ? api.examsMonth(org, branch || undefined).catch(() => null) : Promise.resolve(null)), [org, branch]);
   const wb = useLoad(() => (org && has('principal', 'admin') ? api.wellbeingCounts(org) : Promise.resolve(null)), [org]);
   if (!grant || !has('principal', 'admin')) return <Page title="Principal desk"><NoAccess>The principal desk is for the principal and school admin.</NoAccess></Page>;
   const mine = <T extends { branch_id: string | null }>(l: T[] | null) => (l ?? []).filter((r) => !r.branch_id || !branch || r.branch_id === branch);
@@ -42,6 +44,10 @@ export default function PrincipalDesk() {
               <Stat label="Classes today" value={b.classesToday ?? '—'} />
               <Stat label="Staff absent" value={b.attendance.staffAbsent.length} hint={b.attendance.staffAbsent.length ? `${b.attendance.staffAbsent.join(', ')} · ${b.attendance.autoCover} covered automatically` : att.staffMarked ? 'Everyone is in' : 'Not known — staff attendance not marked today'} />
               <Stat label="Students needing support" value={b.atRisk ?? '—'} hint="By topic mastery — names are with the class mentor" />
+            </div>
+            <div className="grid c2">
+              <Stat label="Syllabus coverage" value={cov.data ? `${cov.data.length} behind` : '—'} hint={cov.data?.length ? cov.data.slice(0, 2).map((a) => `${a.section} ${a.chapter}`).join(' · ') : 'Every class is on plan'} />
+              <Stat label="Exams this month" value={exm.data ? exm.data.exams.length : '—'} hint={exm.data?.drafts_waiting ? `${exm.data.drafts_waiting} paper(s) waiting for review` : undefined} />
             </div>
             <div className="grid c2">
               <div><h3>Classes behind plan</h3>{b.behind.length ? <table className="table"><thead><tr><th>Class</th><th>Subject</th><th>How far</th></tr></thead><tbody>{b.behind.map((x, i) => <tr key={i}><td>{x.section || '—'}</td><td>{x.subject || '—'}</td><td>{x.lag || '—'}</td></tr>)}</tbody></table> : <span className="small muted">No class is behind plan.</span>}</div>

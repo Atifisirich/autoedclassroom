@@ -8,6 +8,7 @@ import { ErrorNote, Loading, Page, useAction, useLoad } from '../../ui/kit';
 import { InkView, type Stroke } from '../../ink/InkCanvas';
 import { sanitiseStrokes } from '../../ink/strokes';
 import { Celebrate, NoStudent, QuestionInput, QuestionText, useStudent } from './common';
+import { SubmissionCard } from './FeedbackCardView';
 import { buildAnswer, buildAnswers, buildPages, countAnswered, draftsFromAnswers, isAnswered, levelLabel, type DraftAnswer } from './helpers';
 import { tr, type Lang } from './strings';
 import { isNetworkError } from '../../offline/outbox';
@@ -104,7 +105,7 @@ export default function StudentWorksheet() {
   const { data, error, loading, reload } = useLoad(() => api.assignment(assignmentId), [assignmentId]);
   const [drafts, setDrafts] = useState<Record<string, DraftAnswer>>({});
   const [ink, setInk] = useState<Record<string, Stroke[]>>({});
-  const [fresh, setFresh] = useState<{ result: GradeResult; answers: Record<string, any>; pages: any[] } | null>(null);
+  const [fresh, setFresh] = useState<{ result: GradeResult & { submission_id?: string }; answers: Record<string, any>; pages: any[] } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [queued, setQueued] = useState(false);
   const [run, busy, submitErr] = useAction();
@@ -180,6 +181,7 @@ export default function StudentWorksheet() {
             </div>
           </div>
         </div>
+        <SubmissionCard submissionId={fresh ? fresh.result.submission_id : last?.id} lang={L} />
         {items.map((q, i) => (
           <ResultCard key={q.id} n={i + 1} q={q} r={results.find((r) => r.id === q.id)} answer={ans[q.id]} ink={pages.find((p) => p?.question_id === q.id)?.strokes}
             assignmentId={assignmentId} fixed={!!(fixit[q.id]?.fixed || fixit[q.id]?.correct || fixit[q.id]?.done)} prefs={s.prefs} lang={L} />

@@ -3,6 +3,8 @@
 import { agentNarrate, narrativeApply, outboxSend, textbookIngest } from './actions/agents.ts';
 import { doubt, tutor } from './actions/doubts.ts';
 import { examSubmit, fixit, gradeSubmission } from './actions/grading.ts';
+import { homeworkGenerate, feedbackCard, practiceSubmit } from './actions/homework.ts';
+import { examGenerate, planGenerate } from './actions/plan.ts';
 import { aiPing, generateLesson } from './actions/lesson.ts';
 import { tidy } from './actions/notes.ts';
 import { answerAndDraw, blueprintGenerate, nextBeat } from './actions/teach.ts';
@@ -34,6 +36,11 @@ export const ACTIONS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   blueprint_generate: blueprintGenerate,
   next_beat: nextBeat,
   answer_and_draw: answerAndDraw,
+  plan_generate: planGenerate,
+  exam_generate: examGenerate,
+  homework_generate: homeworkGenerate,
+  feedback_card: feedbackCard,
+  practice_submit: practiceSubmit,
 };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'content-type': 'application/json' } });

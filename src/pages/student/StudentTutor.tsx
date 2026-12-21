@@ -45,6 +45,7 @@ export default function StudentTutor() {
   const s = useStudent();
   const L = s.lang;
   const studentId = s.studentId;
+  const profile = useLoad(() => (studentId ? api.studentProfileMe(studentId) : Promise.resolve(null)), [studentId]);
   const threads = useLoad(() => (studentId ? api.tutorThreads(studentId) : Promise.resolve([])), [studentId]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -149,6 +150,15 @@ export default function StudentTutor() {
         </div>
 
         <div className="col">
+          {profile.data && (
+            <div className="card">
+              <h3>{tr('teacher.title', L)}</h3>
+              <div className="small muted">{tr('teacher.sub', L)}</div>
+              <div className="small" style={{ margin: '6px 0' }}>{tr('teacher.level', L)}: <span className="bold">{tr(`level.${profile.data.level}` as 'level.core', L)}</span></div>
+              <div className="col gap-sm">{profile.data.teachers.map((t) => <div key={t.id} className="stu-slot"><span className="bold">{t.subject}</span><span>{t.persona?.name}</span></div>)}</div>
+              {profile.data.work_on.length > 0 && <div style={{ marginTop: 8 }}><div className="small bold">{tr('prog.workon', L)}</div><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{profile.data.work_on.map((w) => <li key={w.node_id}>{w.name}</li>)}</ul></div>}
+            </div>
+          )}
           <div className="card">
             <h3>{tr('home.goals', L)}</h3>
             {(s.home?.goals ?? []).length === 0 ? <div className="muted small">{tr('home.goals.none', L)}</div> : (

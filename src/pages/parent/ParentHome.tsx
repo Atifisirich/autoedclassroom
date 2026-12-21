@@ -17,6 +17,7 @@ export default function ParentHome() {
   const { grant } = useSession();
   const studentId = grant?.student_id ?? null;
   const [L, setL] = useLang();
+  const week = useLoad(async () => { if (!studentId) return null; try { return await api.parentWeeklySummary(studentId); } catch { return null; } }, [studentId]);
   const home = useLoad(() => (studentId ? api.parentHome(studentId) : Promise.resolve(null)), [studentId]);
   // The access log is for school staff; parents only see it if the school allows the call.
   const access = useLoad(async () => { if (!studentId || !grant?.org_id) return null; try { return await api.accessLog(grant.org_id, studentId, 50); } catch { return null; } }, [studentId, grant?.org_id]);
@@ -48,6 +49,28 @@ export default function ParentHome() {
 
   return (
     <Page title={d.student.name} sub={`${d.student.section} · Class ${d.student.grade}`} actions={<LangSwitch lang={L} onChange={setL} />}>
+      {week.data && (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <h2>{tr('p.week.title', L)}</h2>
+          <div className="grid c2">
+            <div className="col">
+              <div className="bold">{tr('p.week.taught', L)}</div>
+              {week.data.taught.length === 0 ? <div className="muted small">{tr('p.week.taught.none', L)}</div>
+                : <ul style={{ margin: 0, paddingLeft: 18 }}>{week.data.taught.slice(0, 6).map((t, i) => <li key={i}>{t.subject ? `${t.subject}: ` : ''}{t.title}</li>)}</ul>}
+            </div>
+            <div className="col">
+              <div className="bold">{tr('p.week.did', L, { name: week.data.first_name })}</div>
+              {week.data.did.items.length === 0 ? <div className="muted small">{tr('p.week.did.none', L)}</div>
+                : <ul style={{ margin: 0, paddingLeft: 18 }}>{week.data.did.items.map((x, i) => <li key={i}>{x.title}{x.marks != null && x.max ? ` — ${x.marks}/${x.max}` : ''}</li>)}</ul>}
+              {(week.data.did.practice_done > 0 || week.data.did.practice_open > 0) && <div className="small muted">{tr('p.week.practice', L, { n: week.data.did.practice_done, m: week.data.did.practice_open })}</div>}
+              {week.data.strong.length > 0 && <div className="small"><span className="bold">{tr('p.week.strong', L)}: </span>{week.data.strong[0]}</div>}
+              {week.data.practise.length > 0 && <div className="small"><span className="bold">{tr('p.week.practise', L)}: </span>{week.data.practise[0]}</div>}
+            </div>
+          </div>
+          <div className="card flat warn" style={{ marginTop: 10 }}><div className="bold">🏠 {tr('p.week.tip', L)}</div><div>{week.data.home_tip ?? tr('p.week.tip.default', L)}</div></div>
+        </div>
+      )}
+
       <h2>{tr('p.today', L)}</h2>
       {d.today.length === 0 ? <div className="card" style={{ marginBottom: 18 }}><Empty>{tr('p.today.none', L)}</Empty></div> : (
         <div className="grid c2" style={{ marginBottom: 18 }}>

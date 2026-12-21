@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { Bar, ErrorNote, Loading, Page, fmtDate, fmtTime, useAction } from '../../ui/kit';
+import { FeedbackCardView } from './FeedbackCardView';
+import { Bar, ErrorNote, Loading, Page, fmtDate, fmtTime, useAction, useLoad } from '../../ui/kit';
 import { LangSwitch, NoStudent, loadHome, useStudent } from './common';
 import { firstName, goalFraction, goalLine, greeting, levelLabel } from './helpers';
 import { tr } from './strings';
@@ -15,6 +16,7 @@ export default function StudentHome() {
   const s = useStudent();
   const [moodDone, setMoodDone] = useState(false);
   const [run, busy, moodErr] = useAction();
+  const today = useLoad(() => (s.studentId ? api.studentToday(s.studentId) : Promise.resolve(null)), [s.studentId]);
   if (!s.studentId) return <Page title="My day"><NoStudent /></Page>;
   if (s.loading && !s.home) return <Loading what="Getting your day ready" />;
   const h = s.home;
@@ -42,6 +44,44 @@ export default function StudentHome() {
               <ErrorNote error={moodErr} />
             </>
           )}
+        </div>
+      )}
+
+      {today.data && (
+        <div className="grid c2" style={{ marginBottom: 16 }}>
+          <div className="card">
+            <h2>{tr('today.title', L)}</h2>
+            {today.data.timetable.length === 0 ? <div className="muted">{tr('today.none', L)}</div> : (
+              <div className="col gap-sm">{today.data.timetable.map((t, i) => (
+                <div key={i} className="stu-slot"><span className="bold">{t.start_time}–{t.end_time}</span><span><span className="bold">{t.subject}</span> <span className="small muted">· {t.teacher_name}</span></span></div>
+              ))}</div>
+            )}
+          </div>
+          <div className="card">
+            <h2>{tr('taught.title', L)}</h2>
+            {today.data.taught.length === 0 ? <div className="muted">{tr('taught.none', L)}</div> : (
+              <div className="col">{today.data.taught.map((t) => (
+                <div key={t.session_id}><div className="bold">{t.subject ? `${t.subject}: ` : ''}{t.title}</div>{t.recap.length > 0 && <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{t.recap.slice(0, 3).map((r, i) => <li key={i}>{r}</li>)}</ul>}</div>
+              ))}</div>
+            )}
+          </div>
+          <div className="card">
+            <h2>{tr('due.title', L)}</h2>
+            {today.data.due.length === 0 && today.data.practice.length === 0 ? <div className="muted">{tr('due.none', L)}</div> : (
+              <div className="stu-list">
+                {today.data.due.slice(0, 5).map((a) => (
+                  <Link key={a.assignment_id} to={`/student/worksheet/${a.assignment_id}`} className="stu-item"><div><div className="bold">{a.title}</div><div className="small muted">{a.subject ?? ''}{a.due_on ? ` · ${tr('due', L)} ${fmtDate(a.due_on)}` : ''}</div></div><span className="pill blue">{levelLabel(a.level)}</span></Link>
+                ))}
+                {today.data.practice.map((p) => (
+                  <Link key={p.id} to={`/student/practice/${p.id}`} className="stu-item"><div><div className="bold">{p.title}</div><div className="small muted">{tr('prac.open', L)} · {fmtDate(p.recheck_on)}</div></div>{p.check_due ? <span className="pill amber">{tr('prac.checkdue', L)}</span> : <span className="pill">{tr('prac.title', L)}</span>}</Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="card">
+            <h2>{tr('fb.title', L)}</h2>
+            {today.data.cards.length === 0 ? <div className="muted">{tr('fb.none', L)}</div> : <FeedbackCardView card={today.data.cards[0]} compact />}
+          </div>
         </div>
       )}
 

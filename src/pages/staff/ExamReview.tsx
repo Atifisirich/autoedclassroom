@@ -4,10 +4,12 @@ import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import type { Question } from '../../shared/types';
 import { Bar, Empty, ErrorNote, Loading, Page, Stat, Tabs, fmtTime, pct, useAction, useLoad } from '../../ui/kit';
+import ExamPlanPanel from '../coordinator/ExamPlanPanel';
 import { NoAccess } from './common';
+import InvigilatorBoard from '../../exam/InvigilatorBoard';
 import { EXAM_STATUS_LABEL, EXAM_STATUS_TONE, PROCTOR_LABEL, arr, asFraction, clampMarks, humanKey, proctorSummary, rankList, releaseBlock, str, verifyItems } from './lib';
 
-type Tab = 'students' | 'verify' | 'questions' | 'ranks';
+type Tab = 'students' | 'live' | 'verify' | 'questions' | 'ranks' | 'paper';
 type Review = Awaited<ReturnType<typeof api.examReview>>;
 
 export default function ExamReview() {
@@ -17,9 +19,9 @@ export default function ExamReview() {
   const [tab, setTab] = useState<Tab>('students');
   const [run, busy, actionError] = useAction();
   const [released, setReleased] = useState<number | null>(null);
-  if (!grant || !has('mentor', 'coordinator', 'principal', 'admin')) return <Page title="Exam review"><NoAccess /></Page>;
+  if (!grant || !has('mentor', 'coordinator', 'principal', 'admin', 'reviewer')) return <Page title="Exam review"><NoAccess /></Page>;
   if (loading && !data) return <Loading what="Loading exam" />;
-  if (!data) return <Page title="Exam review"><ErrorNote error={error} /><Link to="/exams">Back to exams</Link></Page>;
+  if (!data) return <Page title="Exam review"><ErrorNote error={has('reviewer') && !has('mentor', 'coordinator', 'principal', 'admin') ? null : error} /><Link to="/exams">Back to exams</Link>{has('reviewer') && <ExamPlanPanel examId={examId} status="draft" onChanged={reload} />}</Page>;
   const exam = data.exam ?? {}; const sessions = arr<Review['sessions'][number]>(data.sessions);
   const questions = arr<Question>(exam.questions);
   const status = str(exam.status);
@@ -28,7 +30,7 @@ export default function ExamReview() {
   const submitted = sessions.filter((s) => s.status !== 'started' && s.status !== 'not_started').length;
   const showRanks = !!settings?.staff_rank_lists;
   const release = () => { if (window.confirm('Release results to students and parents? Report cards will be drafted for the mentor to review.')) void run(async () => { const r = await api.examRelease(examId); setReleased(r?.released ?? 0); await reload(); }); };
-  const tabs: { id: Tab; label: string }[] = [{ id: 'students', label: 'Students' }, { id: 'verify', label: `Teacher check${toVerify ? ` (${toVerify})` : ''}` }, { id: 'questions', label: 'Question analysis' }];
+  const tabs: { id: Tab; label: string }[] = [{ id: 'paper', label: 'Paper & schedule' }, { id: 'students', label: 'Students' }, { id: 'live', label: status === 'live' ? 'Live invigilation' : 'Invigilation' }, { id: 'verify', label: `Teacher check${toVerify ? ` (${toVerify})` : ''}` }, { id: 'questions', label: 'Question analysis' }];
   if (showRanks) tabs.push({ id: 'ranks', label: 'Rank list (staff only)' });
   return (
     <Page title={str(exam.title, 'Exam')} sub={<>{str(exam.subject)} · {exam.duration_min ?? '—'} min · <span className={`pill ${EXAM_STATUS_TONE[status] ?? ''}`}>{EXAM_STATUS_LABEL[status] ?? status}</span></>}
@@ -42,7 +44,9 @@ export default function ExamReview() {
         <Stat label="Auto-submitted" value={sessions.filter((s) => s.auto_submitted).length} hint="Time ran out or too many tab switches" />
       </div>
       <Tabs<Tab> tabs={tabs} value={tabs.some((t) => t.id === tab) ? tab : 'students'} onChange={setTab} />
+      {tab === 'paper' && <ExamPlanPanel examId={examId} status={status} onChanged={reload} />}
       {tab === 'students' && <Students sessions={sessions} />}
+      {tab === 'live' && <InvigilatorBoard examId={examId} />}
       {tab === 'verify' && <Verify sessions={sessions} questions={questions} locked={status === 'results_released'} onSaved={reload} />}
       {tab === 'questions' && <Analysis rows={arr(data.analysis)} />}
       {tab === 'ranks' && showRanks && <Ranks sessions={sessions} />}
