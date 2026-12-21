@@ -2,6 +2,7 @@
 // Student data is only reachable through these calls: each one checks the caller's role and writes the access log.
 import { rpc, fn, supabase } from './supabase';
 import type { AgentAnswer, GradeResult, LessonScript, Question, ScriptChecks } from '../shared/types';
+import type { AnswerDrawRequest, AnswerDrawResponse, Beat, Blueprint, CheckResult, NextBeatRequest, NextBeatResponse, TeacherPersona } from '../shared/teaching/types';
 
 export type Role = 'admin' | 'principal' | 'coordinator' | 'reviewer' | 'mentor' | 'counsellor' | 'student' | 'parent';
 export interface Grant { id: string; org_id: string; org_name: string; branch_id: string | null; role: Role; section_id: string | null; student_id: string | null; student_name: string | null; student_section_id: string | null }
@@ -234,5 +235,18 @@ export const api = {
   },
   /** Vendor TTS (Sarvam) through the edge function; returns null when no key is configured (use the browser voice). */
   tts: (p: { text: string; lang: string; org_id: string }) => fn<{ audio: string | null; provider: string }>('tts', p),
+
+  // ── teacher brain (blueprints, live beats, answer-and-draw)
+  blueprintGenerate: (p: { org_id: string; topic: string; subject: string; grade: number; chapter?: string; board?: string; durationMin?: number; node_id?: string; blueprint_id?: string; save?: boolean }) =>
+    fn<{ blueprint_id: string | null; status: string; version: number | null; blueprint: Blueprint; checks: { ok: boolean; errors: string[]; warnings: string[]; stats: Record<string, number> }; provider: string; model: string; cost_inr: number; ms: number; calls: { part: string; attempt: number; ok: boolean; error?: string; ms: number }[]; sources_loaded: number }>('blueprint_generate', p),
+  nextBeat: (p: Omit<NextBeatRequest, 'blueprint' | 'persona'> & { blueprint?: Blueprint; persona?: TeacherPersona }) => fn<NextBeatResponse>('next_beat', p),
+  answerAndDraw: (p: AnswerDrawRequest) => fn<AnswerDrawResponse>('answer_and_draw', { ...p }),
+  blueprintSave: (org: string, blueprint: Blueprint, id?: string, node?: string) => rpc<{ id: string; status: string; tier: 'A' | 'B'; version: number }>('blueprint_save', { p_org: org, p_blueprint: blueprint, p_id: id ?? null, p_node: node ?? null }),
+  blueprintGet: (id: string) => rpc<{ id: string; org_id: string; node_id: string | null; topic: string; chapter: string | null; grade: number; subject: string; board: string; tier: 'A' | 'B'; status: 'draft' | 'in_review' | 'verified'; version: number; review_notes: string | null; verified_at: string | null; updated_at: string; blueprint: Blueprint }>('blueprint_get', { p_id: id }),
+  blueprintList: (org: string, f: { grade?: number; subject?: string; status?: string } = {}) => rpc<{ id: string; topic: string; chapter: string | null; grade: number; subject: string; board: string; tier: 'A' | 'B'; status: 'draft' | 'in_review' | 'verified'; version: number; seeds: number; durationMin: number; node_id: string | null; updated_at: string }[]>('blueprint_list', { p_org: org, p_grade: f.grade ?? null, p_subject: f.subject ?? null, p_status: f.status ?? null }),
+  blueprintVerify: (id: string, action: 'submit' | 'verify' | 'reject' | 'unverify', note?: string) => rpc<{ id: string; status: string; tier: 'A' | 'B'; version: number }>('blueprint_verify', { p_id: id, p_action: action, p_note: note ?? null }),
+  /** Mentor / kiosk: attach the beat (seq from next_beat) or its check result to the session record. */
+  beatLog: (session: string, seq: number, beat?: Beat | null, check?: CheckResult | null) => rpc<void>('beat_log', { p_session: session, p_seq: seq, p_beat: beat ?? null, p_check: check ?? null }),
+  beatList: (session: string) => rpc<{ seq: number; beat: Beat; check_result: CheckResult | null; at: string }[]>('beat_list', { p_session: session }),
 };
 export type Api = typeof api;

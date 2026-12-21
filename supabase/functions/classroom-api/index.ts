@@ -5,6 +5,7 @@ import { doubt, tutor } from './actions/doubts.ts';
 import { examSubmit, fixit, gradeSubmission } from './actions/grading.ts';
 import { aiPing, generateLesson } from './actions/lesson.ts';
 import { tidy } from './actions/notes.ts';
+import { answerAndDraw, blueprintGenerate, nextBeat } from './actions/teach.ts';
 import { tts } from './actions/tts.ts';
 import { HttpError, isObj, makeCtx, type Ctx } from './lib.ts';
 
@@ -30,6 +31,9 @@ export const ACTIONS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   narrative_apply: narrativeApply,
   outbox_send: outboxSend,
   textbook_ingest: textbookIngest,
+  blueprint_generate: blueprintGenerate,
+  next_beat: nextBeat,
+  answer_and_draw: answerAndDraw,
 };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'content-type': 'application/json' } });

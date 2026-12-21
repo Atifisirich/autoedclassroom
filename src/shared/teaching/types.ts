@@ -71,6 +71,10 @@ export interface BeatSeed {
   skill?: string; sources?: Source[];
   /** Optional pre-built beat (the offline fallback and the verified Tier-A content). */
   beat?: Beat;
+  /** Check question (a key of `Blueprint.checks`) this beat puts to the class. */
+  checkId?: string;
+  /** Worked example (an id in `Blueprint.examples`) this beat teaches from. */
+  exampleId?: string;
 }
 export interface Blueprint {
   v: 2;
@@ -115,13 +119,53 @@ export interface NextBeatRequest {
   persona: TeacherPersona;
   /** Student ids present; the server loads snapshots itself (never trust the client for another child's data). */
   wantCallOn?: boolean;
+  // ── additive (teacher brain) ──
+  /** The live class session; lets the server read the last beats (cold-call fairness) and log the beat. */
+  session_id?: string;
+  /** Student ids called on in the last beats (the server also reads them from session_beats). */
+  recentCallOns?: string[];
+  /** Ids currently on the board (LayoutState.ids / used) so pointer ops can target earlier items. */
+  boardIds?: string[];
+  /** Student ids with a raised hand who may be asked (cold-call 'volunteer'). */
+  volunteers?: string[];
+  /** Set false to stop the server logging the beat into session_beats (default: it logs when session_id is given). */
+  log?: boolean;
 }
 export interface NextBeatResponse {
   beat: Beat; provider: string; model?: string; cost_inr: number; ms: number;
   /** true when the AI path failed and the blueprint's own pre-built beat was used. */
   fallback: boolean; fallback_reason?: string;
-  /** If the teacher decided to insert remediation: how many seeds to rewind/skip. */
+  /**
+   * How far the client moves its seed pointer AFTER this beat: new seedIndex = seedIndex + seedAdvance.
+   * 1 = normal; 0 = remedial beat (reexplain / prerequisite) that does not use up the planned seed; 2+ = skip; negative = rewind.
+   */
   seedAdvance: number;
+  // ── additive (teacher brain) ──
+  /** Why the teacher chose this move (shown to the Facilitator, logged in session_beats). */
+  decision?: { move: Move; reason: string; missRate?: number; misconception?: string; prerequisite?: string; callOn?: string; stuck?: boolean };
+  /** session_beats.seq the server logged this beat under (attach the check result later with beat_log). */
+  seq?: number;
+}
+
+// ───────────── answer_and_draw (student doubt answered aloud + drawn) ─────────────
+export interface AnswerDrawRequest {
+  org_id: string;
+  /** Live class session (a student asking in class) — or omit and give section_id / student_id for the home tutor. */
+  session_id?: string; section_id?: string; student_id?: string;
+  question: string;
+  blueprint_id?: string; blueprint?: Blueprint;
+  lang: Lang; persona?: TeacherPersona;
+  boardIds?: string[];
+}
+export interface AnswerDrawResponse {
+  /** null when the question was blocked (wellbeing / unsafe) — then `reply` is what the child sees. */
+  beat: Beat | null;
+  /** true when the answer is backed by a textbook / blueprint source; false → "Let me note this for the teacher". */
+  grounded: boolean;
+  blocked?: 'wellbeing' | 'unsafe';
+  reply?: string;
+  provider: string; model?: string; cost_inr: number; ms: number;
+  fallback: boolean; fallback_reason?: string;
 }
 
 // ───────────── Layout engine contract (src/board/layout) ─────────────
